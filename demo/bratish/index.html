@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bratish — прототип приложения бытовых услуг</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@500;700&family=Manrope:wght@600;700;800&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+
+
+<style>
+/* Концепция: рабочий прототип в рамке телефона, слева устройство, справа что учтено и карта экранов. Три визуальных направления переключаются токенами --p-* */
+:root{--bg:#F4F4F1;--fg:#171A18;--mute:#5E665F;--line:#DCDDD6;--card:#FFFFFF;--accent:#0B7A62}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1311;--fg:#ECEFEA;--mute:#98A19A;--line:#27302A;--card:#171D19;--accent:#5EE0A8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1311;--fg:#ECEFEA;--mute:#98A19A;--line:#27302A;--card:#171D19;--accent:#5EE0A8;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:'Onest',system-ui,sans-serif;font-size:15px;line-height:1.5;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font-family:inherit}
+.wrap{max-width:1080px;margin:0 auto}
+.page h1{font-family:'Manrope',sans-serif;font-size:clamp(26px,4.5vw,36px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.1;text-wrap:balance}
+.page p{margin:0;color:var(--mute);max-width:62ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:14px 28px;margin:22px 0 30px}
+.ctrl label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px;font-weight:600}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--mute);padding:8px 14px;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.stage{display:grid;grid-template-columns:410px minmax(0,1fr);gap:44px;align-items:start}
+.pcol{position:sticky;top:16px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.pcol{position:static}}
+.side h2{font-family:'Manrope',sans-serif;font-size:18px;margin:0 0 12px}
+.side section{margin-bottom:32px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.chk li{padding-left:28px;position:relative;font-size:14.5px}
+.chk li::before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:var(--accent)}
+.chk li::after{content:"";position:absolute;left:5px;top:9px;width:6px;height:3px;border-left:2px solid var(--bg);border-bottom:2px solid var(--bg);transform:rotate(-45deg)}
+.chk b{font-weight:650}
+.map{display:flex;flex-wrap:wrap;gap:8px}
+.map button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:999px;font-size:13px;cursor:pointer}
+.map button:hover{border-color:var(--accent)}
+.styles{display:grid;gap:10px}
+.styles div{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-size:14px}
+.styles b{display:block}
+.styles span{color:var(--mute)}
+
+/* ---------- телефон ---------- */
+.phone{--p-r:18px;--p-fd:'Onest',sans-serif;width:min(390px,100%);height:800px;margin:0 auto;border-radius:48px;border:9px solid #0B0D0C;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;position:relative;background:var(--p-bg);color:var(--p-ink);font-size:15px;line-height:1.4}
+.phone[data-style=a]{--p-bg:#F3F5F2;--p-surf:#FFFFFF;--p-surf2:#E8EDE8;--p-ink:#13201A;--p-mute:#66746C;--p-line:#DDE3DD;--p-acc:#0B7A62;--p-acc-ink:#FFFFFF;--p-acc-soft:#D6EFE6;--p-warn:#C77A00;--p-bad:#D2453B;--p-r:18px;--p-fd:'Onest',sans-serif}
+.phone[data-style=b]{--p-bg:#0C1210;--p-surf:#152019;--p-surf2:#1E2C24;--p-ink:#EAF3EE;--p-mute:#8DA196;--p-line:#25352C;--p-acc:#5EE0A8;--p-acc-ink:#06241A;--p-acc-soft:#17382B;--p-warn:#F5B94A;--p-bad:#FF7A6E;--p-r:22px;--p-fd:'Unbounded',sans-serif;color-scheme:dark}
+.phone[data-style=c]{--p-bg:#EDF1FF;--p-surf:#FFFFFF;--p-surf2:#DEE5FF;--p-ink:#0F1633;--p-mute:#5B6485;--p-line:#D3DBF5;--p-acc:#2B50FF;--p-acc-ink:#FFFFFF;--p-acc-soft:#DCE4FF;--p-warn:#C27A00;--p-bad:#E5484D;--p-r:14px;--p-fd:'Manrope',sans-serif}
+.phone[data-style=c] .pill.hi{background:#D5F25C;color:#1B2400}
+.sb{height:36px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 28px 0;font-size:13px;font-weight:700}
+.bat{width:24px;height:11px;border:1.5px solid currentColor;border-radius:4px;position:relative}
+.bat::after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 18px 22px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.scr.push{animation:inR .28s ease-out}
+.scr.pop{animation:inL .28s ease-out}
+@keyframes inR{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inL{from{transform:translateX(-26px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.scr.push,.scr.pop{animation:none}.radar i{animation:none!important}}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:6px 0 12px;position:sticky;top:0;background:var(--p-bg);z-index:3}
+.hd h1{font-size:15px;margin:0;text-align:center;font-family:var(--p-fd);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.back{justify-self:start;display:flex;align-items:center;gap:2px;border:0;background:var(--p-surf);color:var(--p-ink);border-radius:999px;padding:8px 12px 8px 7px;font-weight:600;font-size:13px;cursor:pointer;max-width:118px;border:1px solid var(--p-line)}
+.back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{justify-self:end;width:36px;height:36px;border-radius:50%;border:1px solid var(--p-line);background:var(--p-surf);color:var(--p-ink);display:grid;place-items:center;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 4px}
+.big{font-size:23px;font-family:var(--p-fd);letter-spacing:-.02em;line-height:1.15;margin:2px 0 0;font-weight:700}
+.phone[data-style=b] .big{font-size:19px}
+.avatar{width:42px;height:42px;border-radius:50%;border:0;background:var(--p-acc);color:var(--p-acc-ink);font-weight:800;font-size:16px;cursor:pointer;flex:none;display:grid;place-items:center}
+.mute{color:var(--p-mute)}.sm{font-size:12.5px}
+.h2{font-family:var(--p-fd);font-size:15px;font-weight:700;margin:22px 0 10px}
+.card{background:var(--p-surf);border-radius:var(--p-r);padding:14px;border:1px solid var(--p-line)}
+.card+.card{margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:calc(var(--p-r) - 2px);padding:15px 16px;font-weight:700;font-size:15px;cursor:pointer;background:var(--p-acc);color:var(--p-acc-ink)}
+.btn.sec{background:var(--p-surf2);color:var(--p-ink)}
+.btn.ghost{background:transparent;color:var(--p-ink);border:1.5px solid var(--p-line)}
+.btn.danger{background:transparent;color:var(--p-bad);border:1.5px solid var(--p-line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.foot{flex:none;padding:10px 18px 12px;background:var(--p-bg);border-top:1px solid var(--p-line);display:grid;gap:8px}
+.tabs{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--p-surf);border-top:1px solid var(--p-line);padding:6px 6px 12px}
+.tab{border:0;background:transparent;color:var(--p-mute);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:6px 0;cursor:pointer}
+.tab[aria-current=page]{color:var(--p-acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--p-line);background:var(--p-surf);color:var(--p-ink);padding:9px 13px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--p-acc);color:var(--p-acc-ink);border-color:var(--p-acc)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border:0;border-bottom:1px solid var(--p-line);background:none;width:100%;text-align:left;color:inherit;cursor:pointer;font-size:15px}
+.li:last-child{border-bottom:0}
+.li>div{flex:1;min-width:0}
+.li b{display:block;font-weight:650}
+.li small{color:var(--p-mute);font-size:12.5px;display:block}
+.li .end{flex:none;text-align:right;font-weight:700}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--p-acc-soft);color:var(--p-acc);flex:none}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--p-acc-soft);color:var(--p-acc);white-space:nowrap}
+.pill.warn{background:color-mix(in srgb,var(--p-warn) 16%,transparent);color:var(--p-warn)}
+.pill.bad{background:color-mix(in srgb,var(--p-bad) 14%,transparent);color:var(--p-bad)}
+.prog{height:8px;border-radius:99px;background:var(--p-surf2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--p-acc);border-radius:99px}
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--p-surf);border:1px solid var(--p-line);border-radius:var(--p-r);padding:14px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:128px;cursor:pointer;color:inherit}
+.tile b{font-size:15px;display:block}
+.tile small{color:var(--p-mute);display:block;font-size:12.5px}
+.tile.hot{grid-column:1/-1;background:var(--p-acc);color:var(--p-acc-ink);border-color:transparent;min-height:0;flex-direction:row;align-items:center}
+.tile.hot .ico{background:rgba(255,255,255,.2);color:inherit}
+.tile.hot small{color:inherit;opacity:.85}
+.tile.hot>div{flex:1}
+.dots{display:flex;gap:8px;margin-top:12px;align-items:center}.dots i{width:26px;height:26px;border-radius:50%;border:2px solid var(--p-line);display:grid;place-items:center;color:var(--p-acc-ink)}.dots i.on{background:var(--p-acc);border-color:var(--p-acc)}.dots i.gift{margin-left:auto;width:36px;border-radius:10px;color:var(--p-mute)}.dots i.gift.on{color:var(--p-acc-ink)}.pill.hi{background:var(--p-acc);color:var(--p-acc-ink)}
+.hello{margin-top:12px;display:grid;gap:6px;justify-items:start}
+.hello b{font-family:var(--p-fd);font-size:15px;line-height:1.3}
+.banner{display:flex;align-items:center;gap:12px;background:var(--p-ink);color:var(--p-bg);border-radius:var(--p-r);padding:12px 14px;margin:12px 0 0;width:100%;border:0;text-align:left;cursor:pointer}
+.banner>div{flex:1;min-width:0}.banner b{display:block}.banner small{opacity:.75}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px}
+.kv span:first-child{color:var(--p-mute)}.kv b{font-weight:650;text-align:right}
+.kv.tot{border-top:1px solid var(--p-line);margin-top:6px;padding-top:12px;font-size:16px}
+.kv.tot span:first-child{color:var(--p-ink);font-weight:700}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:9px;font-size:14px;align-items:flex-start}
+.list li svg{flex:none;margin-top:2px}
+.yes svg{color:var(--p-acc)}.no svg{color:var(--p-bad)}
+.rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--p-line);flex:none;display:grid;place-items:center}
+.sel .rad{border-color:var(--p-acc)}.sel .rad::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--p-acc)}
+.sel{background:var(--p-acc-soft)!important}
+.opt{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--p-line);border-radius:calc(var(--p-r) - 4px);background:var(--p-surf);width:100%;text-align:left;color:inherit;cursor:pointer;margin-bottom:8px;font-size:14.5px}
+.opt>div{flex:1}.opt b{display:block}.opt small{color:var(--p-mute)}
+.opt.sel{border-color:var(--p-acc)}
+.sw{width:46px;height:28px;border-radius:99px;background:var(--p-surf2);border:0;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--p-mute);transition:left .2s}
+.sw[aria-checked=true]{background:var(--p-acc)}
+.sw[aria-checked=true]::after{left:21px;background:var(--p-acc-ink)}
+.inp{width:100%;border:1.5px solid var(--p-line);background:var(--p-surf);color:var(--p-ink);border-radius:12px;padding:12px;font-size:14.5px;font-family:inherit}
+textarea.inp{min-height:76px;resize:none}
+.fld{margin-bottom:16px}.fld>label{display:block;font-size:12.5px;font-weight:650;color:var(--p-mute);margin-bottom:7px}
+.stp>div{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.stp>div::before{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:var(--p-line)}
+.stp>div:last-child{padding-bottom:0}.stp>div:last-child::before{display:none}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--p-line);display:grid;place-items:center;flex:none;background:var(--p-bg);color:var(--p-acc-ink)}
+.stp .done .dot{background:var(--p-acc);border-color:var(--p-acc)}
+.stp .now .dot{border-color:var(--p-acc)}
+.stp .now .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--p-acc)}
+.stp b{display:block;font-size:14.5px}.stp small{color:var(--p-mute)}
+.stp .todo b{color:var(--p-mute);font-weight:500}
+.radar{width:150px;height:150px;margin:34px auto 20px;position:relative;display:grid;place-items:center;color:var(--p-acc)}
+.radar i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--p-acc);opacity:0;animation:rad 2.4s infinite ease-out}
+.radar i:nth-child(2){animation-delay:.8s}.radar i:nth-child(3){animation-delay:1.6s}
+@keyframes rad{from{transform:scale(.3);opacity:.7}to{transform:scale(1);opacity:0}}
+.code{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.code b{width:54px;height:62px;border-radius:14px;background:var(--p-surf2);display:grid;place-items:center;font-family:var(--p-fd);font-size:26px;font-weight:700}
+.ph{aspect-ratio:4/3;border-radius:12px;background:repeating-linear-gradient(135deg,var(--p-surf2) 0 10px,var(--p-surf) 10px 20px);display:grid;place-items:center;color:var(--p-mute);font-size:12px;font-weight:600;text-align:center;border:1px solid var(--p-line)}
+.ph.ok{border-color:var(--p-acc);color:var(--p-acc)}
+.msg{max-width:82%;padding:9px 12px;border-radius:14px;margin:6px 0;font-size:14px;background:var(--p-surf);border:1px solid var(--p-line)}
+.msg.me{margin-left:auto;background:var(--p-acc);color:var(--p-acc-ink);border-color:transparent}
+.pass{border-radius:calc(var(--p-r) + 6px);background:var(--p-acc);color:var(--p-acc-ink);padding:18px;text-align:center}
+.pass .qr{background:#fff;color:#111;border-radius:14px;padding:12px;margin:14px auto;width:200px}
+.pass .qr svg{display:block;width:100%;height:auto}
+.pass .face{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;margin:0 auto 8px;font-size:26px;font-weight:800}
+.stars{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.stars button{border:0;background:none;color:var(--p-line);cursor:pointer;padding:2px}
+.stars button.on{color:#F2B21C}
+.stars button.on svg{fill:currentColor}
+.metric{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-bottom:14px}
+.metric .prog{grid-column:1/-1}
+.metric b{font-weight:650;font-size:14px}.metric span{font-weight:700;font-size:14px}
+.big-n{font-family:var(--p-fd);font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%) translateY(12px);background:var(--p-ink);color:var(--p-bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:20;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translateX(-50%)}
+:focus-visible{outline:2px solid var(--p-acc);outline-offset:2px}
+.sticky-note{display:flex;gap:10px;align-items:flex-start;background:var(--p-acc-soft);color:var(--p-ink);border-radius:12px;padding:10px 12px;font-size:13px}
+.sticky-note svg{flex:none;color:var(--p-acc);margin-top:1px}
+</style>
+
+<div class="wrap">
+  <div class="page">
+    <h1>Bratish: прототип приложения</h1>
+    <p>Кликабельный черновик. Одно приложение, два режима: клиент и исполнитель. Переключайте роль и стиль, ходите по экранам, везде можно вернуться назад.</p>
+  </div>
+  <div class="ctrls">
+    <div class="ctrl"><label>Режим</label><div class="seg" id="segRole"></div></div>
+    <div class="ctrl"><label>Визуальный стиль</label><div class="seg" id="segStyle"></div></div>
+  </div>
+  <div class="stage">
+    <div class="pcol"><div class="phone" id="phone" data-style="a"></div></div>
+    <div class="side">
+      <section>
+        <h2>Что учтено в черновике</h2>
+        <ul class="chk">
+          <li><b>Назад везде.</b> Стрелка в шапке подписана названием экрана, куда вы вернётесь. Крестик ведёт на главную и сохраняет черновик. На компьютере работает Esc.</li>
+          <li><b>Оплата.</b> Kaspi Pay, Halyk Pay, карта, Apple Pay и Google Pay. Деньги хранятся на платформе и уходят исполнителю после подтверждения.</li>
+          <li><b>Допуск и доверие.</b> Цифровая карточка с QR, код входа от клиента, проверка по каждому типу услуг.</li>
+          <li><b>Обучение.</b> Модули, тесты, экзамен. Услуга открывается только после прохождения своего модуля.</li>
+          <li><b>Первый принявший.</b> Окно приоритета для высокого уровня, таймер, быстрый приём заявки.</li>
+          <li><b>Без вас в конфликтах.</b> Чек-листы, фото до и после, чат внутри приложения, номера скрыты, правила разбора спора.</li>
+          <li><b>Границы услуг.</b> Что входит, что не входит, допы по прайсу. Просьбы вне списка идут только через приложение.</li>
+          <li><b>Комбо и пакеты.</b> Каждый 6-й заказ бесплатно в уборке и поручениях, пакеты выносов с бонусной уборкой.</li>
+          <li><b>Приятный вход.</b> Приветствие и гороскоп дня на 10 слов по знаку зодиака из даты рождения.</li>
+          <li><b>KPI и мотивация.</b> Уровни, метрики, рейтинг по району, годовая премия.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Карта экранов</h2>
+        <div class="map" id="map"></div>
+      </section>
+      <section>
+        <h2>Три направления</h2>
+        <div class="styles">
+          <div><b>A. Светлый и спокойный</b><span>Зелёный на светлом, много воздуха. Похож на надёжный бытовой сервис.</span></div>
+          <div><b>B. Тёмный и премиальный</b><span>Мятный акцент на тёмном, крупный шрифт. Ощущение закрытого клуба.</span></div>
+          <div><b>C. Яркий и энергичный</b><span>Кобальтовый синий, плотные кнопки. Современный, ближе к молодой аудитории исполнителей.</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const IC={
+home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+book:'<path d="M4 19a2 2 0 012-2h14V3H6a2 2 0 00-2 2z"/><path d="M8 7h8"/>',
+wallet:'<path d="M3 7a2 2 0 012-2h14v4"/><path d="M3 7v11a2 2 0 002 2h16V9H5a2 2 0 01-2-2z"/><circle cx="17" cy="14.5" r="1"/>',
+spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 2 2 .7-2 .7L19 22l-.7-1.6-2-.7 2-.7z"/>',
+trash:'<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+pill:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',
+chev:'<path d="M9 5l7 7-7 7"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
+qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 20h4M20 17v3"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+call:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+sos:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v5M12 18v.01"/>',
+camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+trophy:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>',
+bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+up:'<path d="M12 20V6M6 12l6-6 6 6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+send:'<path d="M4 12l16-8-6 16-3-7z"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17v.01"/>',
+map:'<path d="M9 4l6 2 5-2v14l-5 2-6-2-5 2V6z"/><path d="M9 4v14M15 6v14"/>'
+};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const money=n=>n.toLocaleString('ru-RU')+' ₸';
+
+function qr(seed,n=25){let r=seed;const rnd=()=>(r=(r*1664525+1013904223)%4294967296)/4294967296;let c='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8))continue;if(rnd()>.52)c+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ const f=([x,y])=>`<path fill-rule="evenodd" d="M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5z"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+ return `<svg viewBox="-1 -1 ${n+2} ${n+2}" fill="currentColor" role="img" aria-label="QR-код допуска">${c}${[[0,0],[n-7,0],[0,n-7]].map(f).join('')}</svg>`}
+
+const CUT=[20,19,21,20,21,21,23,23,23,23,22,22],AFT=['Водолей','Рыбы','Овен','Телец','Близнецы','Рак','Лев','Дева','Весы','Скорпион','Стрелец','Козерог'];
+const signOf=iso=>{const [,m,d]=(iso||'2000-01-01').split('-').map(Number);return d>=CUT[m-1]?AFT[m-1]:AFT[(m+10)%12]};
+const PH={Овен:['Овен, сегодня твоя энергия зажжёт всё вокруг. Отличного дня!','Смелый Овен, удача сегодня улыбается именно тебе. Хорошего дня!'],Телец:['Телец, спокойный день принесёт приятные сюрпризы. Улыбайся и наслаждайся!','Телец, всё сегодня складывается в твою пользу. Хорошего дня!'],Близнецы:['Близнецы, лёгкость и удача сегодня идут рядом с тобой.','Близнецы, хорошие новости сегодня найдут тебя сами. Отличного дня!'],Рак:['Рак, тепло, которое ты даришь, сегодня вернётся втройне.','Рак, доверься чувствам, день будет по-настоящему добрым. Улыбнись!'],Лев:['Лев, сегодня ты сияешь ярче всех. Прекрасного дня!','Лев, любое дело сегодня получится у тебя блестяще. Хорошего дня!'],Дева:['Дева, твоя аккуратность сегодня принесёт отличные результаты. Хорошего дня!','Дева, всё по полочкам, и день обещает быть удачным!'],Весы:['Весы, гармония и приятные встречи ждут тебя сегодня. Отличного дня!','Весы, сегодня всё приходит вовремя. Улыбнись и наслаждайся днём!'],Скорпион:['Скорпион, твоя решимость сегодня откроет нужные двери. Удачного дня!','Скорпион, сегодня получится всё, что ты задумал. Хорошего дня!'],Стрелец:['Стрелец, новые дороги сегодня приведут к приятным открытиям. Удачи!','Стрелец, удача любит тебя сегодня особенно сильно. Отличного дня!'],Козерог:['Козерог, твоё упорство сегодня принесёт заметные плоды. Удачного дня!','Козерог, каждый шаг сегодня приближает тебя к мечте. Хорошего дня!'],Водолей:['Водолей, твоя свежая идея сегодня обязательно сработает. Удачного дня!','Водолей, необычное решение сегодня принесёт отличный результат. Улыбайся!'],Рыбы:['Рыбы, твоя доброта сегодня притянет только хорошее. Светлого дня!','Рыбы, день будет мягким и тёплым, как ты любишь!']};
+const hello=n=>{const z=signOf(S.bd[S.role]);return `<div class="card hello"><span class="pill">${z} · гороскоп дня</span><b>${PH[z][new Date().getDate()%2]}</b></div>`};
+const STYLES=[['a','A · Светлый'],['b','B · Тёмный'],['c','C · Яркий']];
+const S={role:'client',style:'a',combo:{clean:3,errand:5},bd:{client:'1996-04-12',worker:'2001-08-30'},
+ stack:{client:[{id:'home'}],worker:[{id:'w_home'}]},
+ order:{svc:'clean',size:'s',area:'s',addons:{oven:false,windows:false,laundry:false},when:'Сегодня, 18:00',access:'Буду дома',pay:'kaspi',slots:{am:true,pm:true},budget:5000,kind:'shop'},
+ job:{placed:false,step:0,checks:[0,0,0,0,0,0]},
+ rate:0,tip:0,confirmed:false,online:true,offer:30,
+ learn:[100,60,0,0,0,0],quiz:{},wd:{amt:20000,m:'kaspi'},
+ chat:[{me:0,t:'Здравствуйте! Я выезжаю, буду примерно через 15 минут.'}]};
+
+const TABS={
+ client:[['home','Главная','home'],['orders','Заказы','list'],['profile','Профиль','user']],
+ worker:[['w_home','Заявки','bolt'],['w_learn','Обучение','book'],['w_money','Доход','wallet'],['w_me','Профиль','user']]};
+const ROOTS={client:TABS.client.map(t=>t[0]),worker:TABS.worker.map(t=>t[0])};
+
+const SVC={
+ clean:{ic:'spark',n:'Лёгкая уборка',tag:'45–60 минут, фиксированная цена',price:'от 6 500 ₸',
+  yes:['Полы: пылесос и влажная уборка','Пыль на открытых поверхностях','Санузел: раковина, унитаз, душ','Кухня: столешница, раковина, посуда в машину','Заправить постель, вынести мусор'],
+  no:['Окна и балкон','Духовка и холодильник внутри','Внутри шкафов','Уборка после ремонта','Мытьё люстр и труднодоступных мест']},
+ deep:{ic:'shield',n:'Генеральная и после ремонта',tag:'Расчёт по площади, 3–6 часов',price:'от 15 000 ₸',
+  yes:['Все поверхности, плинтусы, двери','Окна и подоконники изнутри','Кухня полностью, техника снаружи','Санузел с удалением налёта','Вынос строительного мусора в мешках'],
+  no:['Демонтаж и ремонтные работы','Вывоз крупного мусора','Химчистка мебели и ковров']},
+ trash:{ic:'trash',n:'Вынос мусора',tag:'Утром и вечером, закреплённый исполнитель',price:'от 2 500 ₸',
+  yes:['Забирает пакет у двери в ваши часы','Выносит в контейнер во дворе','Один исполнитель на ваш дом','Пропуски компенсируются'],
+  no:['Крупногабаритный и строительный мусор','Опасные отходы','Уборка площадки']},
+ errand:{ic:'bag',n:'Поручения',tag:'Магазин, аптека, мелкие дела',price:'от 1 500 ₸',
+  yes:['Покупки из магазина по списку','Безрецептурные препараты из аптеки','Чек с фото в приложении','Остаток денег возвращается'],
+  no:['Рецептурные препараты','Алкоголь и табак','Наличные, посылки неизвестного содержимого','Платежи и переводы за вас']}};
+const ADD={oven:['Духовка',2000],windows:['Окна, до 3 шт.',3000],laundry:['Загрузить стирку',1500]};
+const PACK={p5:{n:5,gift:1,price:2500,bonus:'',extra:'Бонусной уборки нет'},p15:{n:15,gift:3,price:7500,bonus:' + 1 уборка',extra:'1 лёгкая уборка в подарок'},p30:{n:30,gift:6,price:15000,bonus:' + 2 уборки',extra:'2 лёгкие уборки в подарок'}};
+const packDetail=k=>{const p=PACK[k];return `<div class="card"><b>Вы получаете</b><div class="kv"><span>Оплачено выносов</span><b>${p.n}</b></div><div class="kv"><span>Выносов в подарок</span><b>${p.gift}</b></div><div class="kv"><span>Бонус</span><b>${p.extra}</b></div></div>`};
+const comboBar=k=>{const n=S.combo[k],ready=n>=5;return `<div class="card combo"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${SVC[k].n}</b><span class="pill ${ready?'hi':''}">${ready?'Подарок готов':(5-n)+' до подарка'}</span></div><div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}">${i<n?ic('check',14):''}</i>`).join('')}<i class="gift ${ready?'on':''}">${ic('spark',14)}</i></div><div class="sm mute" style="margin-top:8px">${ready?'Следующий заказ бесплатный':'Каждый 6-й заказ бесплатно'}</div></div>`};
+const PAY=[['kaspi','Kaspi Pay','Через приложение Kaspi.kz'],['halyk','Halyk Pay','Через Homebank'],['card','Банковская карта','Visa, Mastercard •• 4417'],['wallet','Apple Pay и Google Pay','Оплата в одно касание']];
+
+function calc(){const o=S.order;const L=[];
+ if(o.svc==='clean'){L.push([o.size==='s'?'Лёгкая уборка, 1–2 комнаты':'Лёгкая уборка, 3+ комнат',o.size==='s'?6500:9500]);Object.keys(ADD).forEach(k=>o.addons[k]&&L.push(ADD[k]))}
+ if(o.svc==='deep')L.push([`Генеральная уборка, ${{s:'до 40 м²',m:'40–70 м²',l:'от 70 м²'}[o.area]}`,{s:15000,m:22000,l:30000}[o.area]]);
+ if(o.svc==='trash'){const k=PACK[o.pack||'p5'];L.push([k.n+' выносов, '+k.gift+' в подарок'+k.bonus,k.price])}
+ if(o.svc==='errand'){L.push(['Выход и поручение',1500]);L.push(['Деньги на покупки (вернём остаток)',o.budget])}
+ if((o.svc==='clean'||o.svc==='errand')&&S.combo[o.svc]>=5&&L.length)L.push(['Комбо: подарок',-L[0][1]]);
+ return {L,total:L.reduce((a,l)=>a+l[1],0)}}
+
+const LES=[
+ {t:'Этикет и общение',m:12,p:['Здоровайтесь и называйте себя по имени','Бахилы или сменная обувь, всегда','Не обсуждайте личное, не снимайте квартиру кроме отчёта','Закончили: попрощайтесь и поблагодарите'],q:['Вы вошли в квартиру. Что делаете первым?',['Сразу берусь за работу','Здороваюсь, представляюсь, надеваю бахилы','Прошу чай'],1]},
+ {t:'Чек-лист лёгкой уборки',m:25,p:['Делаете только то, что в списке услуги','Держите время: 45–60 минут','Допы только через приложение','Фото до и после обязательны'],q:['Клиент просит помыть духовку на месте. Что делаете?',['Помою бесплатно','Предложу допуслугу в приложении','Откажу и уйду'],1]},
+ {t:'Правила в чужом доме',m:15,p:['Не открывайте шкафы и ящики без просьбы','Не пользуйтесь личными вещами','С детьми и животными только вежливо и на расстоянии','Находка ценного: сообщите клиенту и в поддержку'],q:['Вы нашли деньги на столе. Что делаете?',['Не трогаю, сообщаю клиенту и в чат поддержки','Кладу в ящик','Убираю в сумку, чтобы не потерялись'],0]},
+ {t:'Безопасность и SOS',m:10,p:['Кнопка SOS в заказе вызывает поддержку и передаёт геопозицию','Не входите, если вам не по себе. Отмена без штрафа','Не принимайте заказы вне платформы','Алкоголь и опасные ситуации: уходите и пишите в поддержку'],q:['Вам неуютно в квартире. Что делаете?',['Терплю до конца','Нажимаю SOS или отменяю заказ без штрафа','Звоню другу и остаюсь'],1]},
+ {t:'Работа с приложением',m:10,p:['Онлайн: вы получаете заявки района','Принимайте заявку за секунды, окно открывается по уровню','Код входа спрашивайте у клиента','Статусы меняйте вовремя, от них зависит KPI'],q:['Когда статус «На месте» нужно нажать?',['Заранее, в дороге','Когда вы дошли до двери','После уборки'],1]},
+ {t:'Поручения: деньги и чеки',m:20,p:['Тратьте только сумму, замороженную клиентом','Фото чека обязательно','Рецептурные препараты, алкоголь и табак не покупаем','Остаток возвращается клиенту автоматически'],q:['В аптеке просят рецепт на препарат из заявки. Что делаете?',['Ищу аналог без рецепта сам','Сообщаю клиенту и отменяю позицию','Покупаю у знакомого'],1]}];
+
+const SC={};
+const tile=(id,i,n,s,hot)=>`<button class="tile ${hot?'hot':''}" data-go="c_service:${id}"><span class="ico">${ic(i,22)}</span><div><b>${n}</b><small>${s}</small></div>${hot?ic('chev'):''}</button>`;
+const li=(i,b,s,end,go)=>`<button class="li" ${go?`data-go="${go}"`:''}><span class="ico">${ic(i)}</span><div><b>${b}</b>${s?`<small>${s}</small>`:''}</div>${end?`<span class="end">${end}</span>`:ic('chev',18)}</button>`;
+const chip=(txt,on,act)=>`<button class="chip" aria-pressed="${!!on}" data-act="${act}">${txt}</button>`;
+const stepsClient=['В пути','На месте, код подтверждён','Фото «до»','Уборка по чек-листу','Фото «после»','Завершено'];
+
+SC.home=()=>({root:1,body:`
+ <div class="top"><div><div class="mute sm">${ic('pin',13)} Есиль, Астана</div><h2 class="big">Добрый вечер, Алия</h2></div><button class="avatar" data-tab="profile" aria-label="Профиль">А</button></div>
+ ${hello('Алия')}
+ ${S.job.placed&&S.job.step<5?`<button class="banner" data-go="c_track"><span class="ico">${ic('clock')}</span><div><b>Заказ в процессе</b><small>${stepsClient[S.job.step]}</small></div>${ic('chev')}</button>`:''}
+ <div class="h2">Что нужно сделать?</div>
+ <div class="svc">
+  ${tile('clean','spark','Лёгкая уборка','45 минут, от 6 500 ₸',1)}
+  ${tile('trash','trash','Вынос мусора','Утро и вечер')}
+  ${tile('errand','bag','Поручения','Магазин, аптека')}
+  ${tile('deep','shield','Генеральная','После ремонта')}
+ </div>
+ <div class="h2">Мои комбо</div>${comboBar('clean')}${comboBar('errand')}
+ <div class="card" style="margin-top:14px;display:flex;gap:12px"><span class="ico">${ic('shield')}</span><div><b>Только проверенные</b><div class="sm mute">Документы, обучение и допуск у каждого. Перед приходом вы видите карточку исполнителя и называете ему код.</div></div></div>
+ <div class="h2">Повторить</div>
+ <div class="card">${li('spark','Лёгкая уборка','12 ноября, 2 комнаты','6 500 ₸','c_service:clean')}${li('bag','Поручение: аптека','5 ноября','2 100 ₸','c_service:errand')}</div>`});
+
+SC.orders=()=>({root:1,body:`
+ <div class="top"><h2 class="big">Заказы</h2></div>
+ <div class="h2">Сейчас</div>
+ ${S.job.placed&&S.job.step<5?`<div class="card">${li('spark','Лёгкая уборка',stepsClient[S.job.step],'','c_track')}</div>`:'<div class="card mute sm">Активных заказов нет. Выберите услугу на главной.</div>'}
+ <div class="h2">Прошлые</div>
+ <div class="card">${li('spark','Лёгкая уборка','12 ноября · Айгерим К.','6 500 ₸','c_detail:0')}${li('bag','Поручение: аптека','5 ноября · Данияр Т.','2 100 ₸','c_detail:1')}${li('trash','Вынос мусора','Октябрь · подписка','3 900 ₸','c_detail:2')}</div>`});
+
+SC.profile=()=>({root:1,body:`
+ <div class="top"><h2 class="big">Профиль</h2></div>
+ <div class="card" style="display:flex;gap:12px;align-items:center"><span class="avatar">А</span><div><b>Алия</b><div class="sm mute">+7 7•• ••• 12 34</div></div></div>
+ <div class="h2">Мои данные</div>
+ <div class="card">${li('spark','Дата рождения',signOf(S.bd.client),'','c_reg')}${li('pin','Адрес','Сыганак 18, кв. 54, Есиль','','c_help')}${li('card','Способы оплаты','Kaspi Pay по умолчанию','','c_methods')}${li('key','Доступ в квартиру','Буду дома','','c_help')}</div>
+ <div class="h2">Правила</div>
+ <div class="card">${li('shield','Что входит в услуги','Границы, допы, цены','','c_scope')}${li('help','Помощь и споры','Как решаем проблемы','','c_help')}</div>`});
+
+SC.c_service=p=>{const v=SVC[p]||SVC.clean;return {t:v.n,body:`
+ <div class="card" style="background:var(--p-acc);color:var(--p-acc-ink);border:0"><span class="ico" style="background:rgba(255,255,255,.2);color:inherit">${ic(v.ic,22)}</span><div class="big" style="margin-top:12px">${v.n}</div><div style="opacity:.85">${v.tag}</div><div class="big" style="margin-top:10px">${v.price}</div></div>
+ ${p==='clean'||p==='errand'?'<div class="h2">Комбо: подарок за постоянство</div>'+comboBar(p):''}${p==='trash'?'<div class="h2">Пакеты выносов</div>'+Object.values(PACK).map(k=>`<div class="card"><div class="kv" style="padding:0"><b>${k.n} выносов</b><b>${money(k.price)}</b></div><div class="sm mute">${k.gift} в подарок${k.bonus}</div></div>`).join(''):''}<div class="h2">Что входит</div><ul class="list yes">${v.yes.map(x=>`<li>${ic('check',18)}${x}</li>`).join('')}</ul>
+ <div class="h2">Что не входит</div><ul class="list no">${v.no.map(x=>`<li>${ic('x',18)}${x}</li>`).join('')}</ul>
+ <div class="sticky-note" style="margin-top:16px">${ic('info',18)}<span>Просьбы вне списка исполнитель выполнить не может. Нужное можно добавить в заказ как допуслугу с фиксированной ценой.</span></div>`,
+ foot:`<button class="btn" data-act="startOrder:${p}">Заказать</button><button class="btn ghost" data-go="c_scope:${p}">Полные границы услуги</button>`}};
+
+SC.c_scope=p=>{const k=SVC[p]?p:'clean';const v=SVC[k];return {t:'Границы услуги',body:`
+ <div class="chips" style="margin-bottom:14px">${Object.keys(SVC).map(x=>chip(SVC[x].n.split(' ')[0],x===k,'scope:'+x)).join('')}</div>
+ <div class="card"><b>Входит</b><ul class="list yes" style="margin-top:10px">${v.yes.map(x=>`<li>${ic('check',18)}${x}</li>`).join('')}</ul></div>
+ <div class="card"><b>Не входит</b><ul class="list no" style="margin-top:10px">${v.no.map(x=>`<li>${ic('x',18)}${x}</li>`).join('')}</ul></div>
+ <div class="card"><b>Допуслуги по прайсу</b>${Object.values(ADD).map(a=>`<div class="kv"><span>${a[0]}</span><b>+${money(a[1])}</b></div>`).join('')}</div>
+ <div class="sticky-note" style="margin-top:12px">${ic('shield',18)}<span>Любая просьба вне списка на месте оформляется допуслугой в приложении. Без этого исполнитель вправе отказать.</span></div>`}};
+
+SC.c_order=p=>{const o=S.order;o.svc=SVC[p]?p:o.svc;const c=calc();let form='';
+ if(o.svc==='clean')form=`<div class="fld"><label>Размер квартиры</label><div class="chips">${chip('1–2 комнаты, 6 500 ₸',o.size==='s','size:s')}${chip('3+ комнат, 9 500 ₸',o.size==='m','size:m')}</div></div>
+  <div class="fld"><label>Допуслуги</label><div class="chips">${Object.keys(ADD).map(k=>chip(`${ADD[k][0]} +${money(ADD[k][1])}`,o.addons[k],'addon:'+k)).join('')}</div></div>`;
+ if(o.svc==='deep')form=`<div class="fld"><label>Площадь</label><div class="chips">${chip('до 40 м², 15 000 ₸',o.area==='s','area:s')}${chip('40–70 м², 22 000 ₸',o.area==='m','area:m')}${chip('от 70 м², 30 000 ₸',o.area==='l','area:l')}</div></div><div class="sticky-note">${ic('info',18)}<span>Точную цену подтвердим по фото помещения до начала работ.</span></div>`;
+ if(o.svc==='trash')form=`<div class="fld"><label>Пакет</label><div class="chips">${Object.keys(PACK).map(k=>chip(PACK[k].n+' · '+money(PACK[k].price),(o.pack||'p5')===k,'pack:'+k)).join('')}</div></div>${packDetail(o.pack||'p5')}<div class="fld" style="margin-top:14px"><label>Когда забирать</label><div class="chips">${chip('Утро 07–09',o.slots.am,'slot:am')}${chip('Вечер 19–21',o.slots.pm,'slot:pm')}</div></div><div class="sticky-note">${ic('info',18)}<span>За вашим домом закрепляется один исполнитель. Если он заболел, заменим автоматически.</span></div>`;
+ if(o.svc==='errand')form=`<div class="fld"><label>Куда идём</label><div class="chips">${chip('Магазин',o.kind==='shop','kind:shop')}${chip('Аптека',o.kind==='pharm','kind:pharm')}</div></div>
+  <div class="fld"><label>Что купить</label><textarea class="inp" id="errandTxt">Молоко 2 шт., хлеб, яйца 10 шт., вода 5 л</textarea></div>
+  <div class="fld"><label>Деньги на покупки</label><div class="chips">${[3000,5000,8000].map(b=>chip(money(b),o.budget===b,'budget:'+b)).join('')}</div></div>
+  ${o.kind==='pharm'?`<div class="sticky-note">${ic('info',18)}<span>Только препараты без рецепта. Рецептурные не покупаем.</span></div>`:''}`;
+ const when=o.svc==='trash'?'':`<div class="fld"><label>Когда</label><div class="chips">${['Сегодня, 18:00','Сегодня, 20:00','Завтра, 09:00'].map(w=>chip(w,o.when===w,'when:'+w)).join('')}</div></div>`;
+ const acc=o.svc==='errand'||o.svc==='trash'?'':`<div class="fld"><label>Как попасть в квартиру</label><div class="chips">${['Буду дома','Ключ у консьержа','Код на двери'].map(w=>chip(w,o.access===w,'access:'+w)).join('')}</div></div>`;
+ return {t:'Оформление',body:`<div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><span class="ico">${ic(SVC[o.svc].ic)}</span><div><b>${SVC[o.svc].n}</b><div class="sm mute">Сыганак 18, кв. 54 · Есиль</div></div></div>${form}${when}${acc}`,
+ foot:`<div class="kv" style="padding:0"><span>Итого</span><b class="big-n" style="font-size:20px">${money(c.total)}</b></div><button class="btn" data-go="c_pay">К оплате</button>`}};
+
+SC.c_pay=()=>{const c=calc();return {t:'Оплата',body:`
+ <div class="card">${c.L.map(l=>`<div class="kv"><span>${l[0]}</span><b>${money(l[1])}</b></div>`).join('')}<div class="kv tot"><span>К оплате</span><b>${money(c.total)}</b></div></div>
+ <div class="h2">Способ оплаты</div>
+ ${PAY.map(m=>`<button class="opt ${S.order.pay===m[0]?'sel':''}" data-act="pay:${m[0]}"><span class="rad"></span><div><b>${m[1]}</b><small>${m[2]}</small></div></button>`).join('')}
+ <div class="sticky-note">${ic('lock',18)}<span>Деньги хранятся на платформе и уходят исполнителю только после того, как вы подтвердите выполнение.</span></div>`,
+ foot:`<button class="btn" data-act="placeOrder">${c.total?'Оплатить '+money(c.total):'Оформить бесплатно'}</button>`}};
+
+SC.c_search=()=>({t:'Поиск',body:`
+ <div class="radar"><i></i><i></i><i></i>${ic('bolt',36)}</div>
+ <div style="text-align:center"><div class="big">Ищем исполнителя</div><p class="mute">Заявку увидели 5 проверенных исполнителей в вашем районе. Первый, кто примет, возьмёт заказ.</p></div>`,
+ foot:`<button class="btn danger" data-act="cancelOrder">Отменить заказ</button>`});
+
+const WK={n:'Айгерим К.',r:'4,9',cnt:312,lv:'Серебро'};
+SC.c_match=()=>({t:'Исполнитель',body:`
+ <div class="card" style="display:flex;gap:12px;align-items:center"><span class="avatar" style="width:56px;height:56px;font-size:20px">АК</span><div style="flex:1"><b>${WK.n}</b><div class="sm mute">★ ${WK.r} · ${WK.cnt} заказов · ${WK.lv}</div></div><span class="pill">${ic('shield',13)} Допуск</span></div>
+ <div class="card"><div class="kv"><span>Приедет</span><b>через 18 минут</b></div><div class="kv"><span>Услуга</span><b>${SVC[S.order.svc].n}</b></div><div class="kv"><span>Время</span><b>${S.order.when}</b></div></div>
+ <div class="h2">Код для входа</div><div class="code"><b>4</b><b>8</b><b>2</b><b>7</b></div>
+ <p class="sm mute" style="text-align:center;margin:0">Назовите код, когда исполнитель придёт. Без кода начать работу нельзя.</p>
+ <div class="row2" style="margin-top:16px"><button class="btn sec" data-go="c_verify">${ic('qr',18)} Карточка</button><button class="btn sec" data-go="c_chat">${ic('chat',18)} Чат</button></div>`,
+ foot:`<button class="btn" data-act="toTrack">Следить за заказом</button>`});
+
+SC.c_verify=()=>({t:'Карточка допуска',body:`
+ <div class="pass"><div class="face">АК</div><div class="big" style="font-size:20px">${WK.n}</div><div style="opacity:.85">Допуск №AST-0412 · ${WK.lv}</div>
+ <div class="qr">${qr(412)}</div><div style="opacity:.9;font-size:13px">Отсканируйте код, чтобы проверить исполнителя</div></div>
+ <div class="card" style="margin-top:12px"><div class="kv"><span>Статус допуска</span><b style="color:var(--p-acc)">Действителен</b></div><div class="kv"><span>Личность</span><b>Проверена</b></div><div class="kv"><span>Справка</span><b>Есть</b></div><div class="kv"><span>Обучение</span><b>6 из 6 модулей</b></div><div class="kv"><span>Допущена к</span><b>Уборка, мусор</b></div></div>
+ <div class="sticky-note" style="margin-top:12px">${ic('shield',18)}<span>Паспортные данные видны только платформе. Если что-то случится, мы передадим данные исполнителя в правоохранительные органы.</span></div>`});
+
+SC.c_track=()=>{const s=S.job.step;const head=['Исполнитель в пути','Исполнитель на месте','Идёт уборка','Идёт уборка','Почти готово','Всё сделано'][s];return {t:'Заказ',body:`
+ <div class="big">${head}</div><p class="mute" style="margin:4px 0 14px">${SVC[S.order.svc].n} · ${WK.n}</p>
+ ${s<2?`<div class="card" style="text-align:center"><div class="sm mute">Ваш код для входа</div><div class="code"><b>4</b><b>8</b><b>2</b><b>7</b></div></div>`:''}
+ <div class="h2">Ход работы</div>
+ <div class="stp">${stepsClient.map((x,i)=>`<div class="${i<s?'done':i===s?'now':'todo'}"><span class="dot">${i<s?ic('check',14):''}</span><div><b>${x}</b></div></div>`).join('')}</div>
+ <div class="row3" style="margin-top:18px"><button class="btn sec" data-go="c_chat" style="flex-direction:column;gap:4px;font-size:12px">${ic('chat')}Чат</button><button class="btn sec" data-act="toast:Звонок идёт через платформу, номер скрыт" style="flex-direction:column;gap:4px;font-size:12px">${ic('call')}Звонок</button><button class="btn danger" data-act="toast:Поддержка уже получила ваш сигнал" style="flex-direction:column;gap:4px;font-size:12px">${ic('sos')}SOS</button></div>`,
+ foot:s>=5?`<button class="btn" data-go="c_done">Проверить и подтвердить</button>`:`<button class="btn ghost" data-act="jobNext">Демо: следующий этап</button>`}};
+
+SC.c_chat=()=>({t:'Чат',body:`<div class="sticky-note" style="margin-bottom:10px">${ic('lock',18)}<span>Номера скрыты. Переписка идёт внутри приложения и сохраняется для разбора споров.</span></div>${S.chat.map(m=>`<div class="msg ${m.me?'me':''}">${m.t}</div>`).join('')}`,
+ foot:`<div class="chips">${['Домофон 54','Буду дома','Есть питомец'].map(q=>`<button class="chip" data-act="say:${q}">${q}</button>`).join('')}</div><form id="chatf" style="display:flex;gap:8px"><input class="inp" id="chatin" placeholder="Сообщение" autocomplete="off"><button class="avatar" aria-label="Отправить">${ic('send',18)}</button></form>`});
+
+SC.c_done=()=>({t:'Приёмка',body:S.confirmed?`
+ <div style="text-align:center;padding:20px 0"><span class="avatar" style="width:72px;height:72px;margin:0 auto 14px">${ic('check',32)}</span><div class="big">Спасибо!</div><p class="mute">Оплата отправлена исполнителю${S.tip?`, чаевые ${money(S.tip)}`:''}. Чек в разделе «Заказы».</p></div>${(S.order.svc==='clean'||S.order.svc==='errand')?`<div class="sticky-note" style="margin-bottom:12px">${ic('spark',18)}<span>Комбо: ${S.combo[S.order.svc]>=5?'следующий заказ бесплатный!':'ещё '+(5-S.combo[S.order.svc])+' до подарка'}</span></div>`:''}
+ <button class="btn" data-act="again">Заказать ещё раз</button>`:`
+ <div class="big">Проверьте результат</div><p class="mute" style="margin:4px 0 14px">Исполнитель выполнил все 6 пунктов чек-листа.</p>
+ <div class="row2"><div><div class="ph ok">${ic('camera',22)}<br>До</div></div><div><div class="ph ok">${ic('camera',22)}<br>После</div></div></div>
+ <div class="h2">Оценка</div><div class="stars">${[1,2,3,4,5].map(i=>`<button class="${S.rate>=i?'on':''}" data-act="rate:${i}" aria-label="${i} из 5">${ic('star',34)}</button>`).join('')}</div>
+ <div class="h2">Чаевые</div><div class="chips">${[0,500,1000].map(t=>chip(t?money(t):'Без чаевых',S.tip===t,'tip:'+t)).join('')}</div>`,
+ foot:S.confirmed?'':`<button class="btn" data-act="confirm">Всё хорошо, подтвердить</button><button class="btn ghost" data-go="c_help">Есть замечание</button>`});
+
+SC.c_detail=p=>{const d=[['Лёгкая уборка','12 ноября, 18:00','Айгерим К.',6500],['Поручение: аптека','5 ноября, 14:20','Данияр Т.',2100],['Вынос мусора','Октябрь, подписка','Данияр Т.',3900]][+p||0];return {t:'Заказ',body:`
+ <div class="card"><b>${d[0]}</b><div class="kv"><span>Дата</span><b>${d[1]}</b></div><div class="kv"><span>Исполнитель</span><b>${d[2]}</b></div><div class="kv"><span>Оплата</span><b>Kaspi Pay</b></div><div class="kv tot"><span>Итого</span><b>${money(d[3])}</b></div></div>
+ <div class="row2" style="margin-top:12px"><div class="ph">Фото до</div><div class="ph">Фото после</div></div>`,
+ foot:`<button class="btn" data-go="c_service:${['clean','errand','trash'][+p||0]}">Повторить заказ</button>`}};
+
+SC.c_methods=()=>({t:'Способы оплаты',body:`${PAY.map(m=>`<button class="opt ${S.order.pay===m[0]?'sel':''}" data-act="pay:${m[0]}"><span class="rad"></span><div><b>${m[1]}</b><small>${m[2]}</small></div></button>`).join('')}<button class="btn ghost" data-act="toast:Привязка карты откроется в платёжном окне банка">${ic('plus',18)} Добавить способ</button>`});
+
+SC.c_help=()=>({t:'Помощь и споры',body:`
+ ${[['Исполнитель не пришёл','Заказ отменится, деньги вернутся сразу, исполнитель получит штраф.'],['Что-то повреждено','Сфотографируйте и опишите в течение 24 часов. Работает страховка платформы.'],['Не устроило качество','Покажем фото до и после, сверим с чек-листом. Решение принимает система по правилам, при необходимости подключится поддержка.'],['Просьба вне списка','Исполнитель вправе отказать. Оформите допуслугу в приложении.']].map(x=>`<div class="card"><b>${x[0]}</b><div class="sm mute" style="margin-top:4px">${x[1]}</div></div>`).join('')}
+ <div class="sticky-note" style="margin-top:12px">${ic('info',18)}<span>Срок на замечание по заказу: 24 часа после завершения.</span></div>`,
+ foot:`<button class="btn" data-act="toast:Обращение создано, ответ придёт в чат">Написать в поддержку</button>`});
+
+SC.c_reg=()=>{const r=S.role,z=signOf(S.bd[r]);return {t:'Регистрация',body:`
+ <div class="big">О вас</div><p class="mute" style="margin:4px 0 14px">Эти данные вводятся один раз при регистрации.</p>
+ <div class="fld"><label for="nameIn">Имя</label><input class="inp" id="nameIn" value="${r==='client'?'Алия':'Айгерим К.'}"></div>
+ <div class="fld"><label for="bdIn">Дата рождения</label><input class="inp" type="date" id="bdIn" value="${S.bd[r]}"></div>
+ <div class="card" style="display:grid;gap:6px"><span class="pill">${z}</span><b>${PH[z][0]}</b><div class="sm mute">Так будет выглядеть приветствие при входе.</div></div>
+ <div class="sticky-note" style="margin-top:12px">${ic('info',18)}<span>Дата рождения нужна для личного приветствия и поздравлений. Гороскоп развлекательный. Данные хранятся с вашего согласия.</span></div>`,
+ foot:`<button class="btn" data-act="regSave">Сохранить</button>`}};
+
+/* ---------- исполнитель ---------- */
+SC.w_home=()=>{const j=S.job;const locked=S.offer>25;return {root:1,body:`
+ <div class="top"><div><div class="mute sm">Есиль · Серебро</div><h2 class="big">Айгерим К.</h2></div><div style="display:flex;align-items:center;gap:8px"><span class="sm mute">${S.online?'На линии':'Не на линии'}</span><button class="sw" role="switch" aria-checked="${S.online}" aria-label="На линии" data-act="online"></button></div></div>
+ ${hello('Айгерим')}
+ <div class="row3" style="margin-top:12px"><div class="card"><div class="sm mute">Сегодня</div><b>13 500 ₸</b></div><div class="card" style="margin:0"><div class="sm mute">Заказов</div><b>3</b></div><div class="card" style="margin:0"><div class="sm mute">Рейтинг</div><b>4,9</b></div></div>
+ ${j.placed&&j.step<5?`<button class="banner" data-go="w_job"><span class="ico">${ic('clock')}</span><div><b>Заказ в работе</b><small>Вернуться к шагам</small></div>${ic('chev')}</button>`:''}
+ <button class="card" data-go="w_kpi" style="width:100%;text-align:left;color:inherit;cursor:pointer;margin-top:10px;display:block"><div style="display:flex;justify-content:space-between"><b>До уровня «Золото»</b><b>74%</b></div><div class="prog" style="margin-top:8px"><i style="width:74%"></i></div><div class="sm mute" style="margin-top:6px">Золото даёт приоритет на заявки</div></button>
+ <div class="h2">Новая заявка</div>
+ ${!S.online?`<div class="card mute sm">Вы не на линии. Включите переключатель, чтобы получать заявки района.</div>`:j.placed?`<div class="card mute sm">Сначала завершите текущий заказ.</div>`:`
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="pill">${ic('spark',13)} Лёгкая уборка</span><span class="pill warn" id="offT">${S.offer} с</span></div>
+  <div class="big" style="margin-top:10px">4 500 ₸</div><div class="sm mute">Вам · 1–2 комнаты · 50 минут</div>
+  <div class="kv" style="margin-top:8px"><span>Район</span><b>Есиль, 1,2 км</b></div><div class="kv"><span>Время</span><b>Сегодня, 18:00</b></div>
+  <div class="sm mute" id="offN" style="margin-top:6px">${locked?'Сейчас окно приоритета Золото. Для вас откроется через '+(S.offer-25)+' с':'Заявка открыта для вас, пока её не взяли'}</div>
+  <div class="row2" style="margin-top:12px"><button class="btn sec" data-go="w_offer">Подробнее</button><button class="btn" id="offB" data-act="accept" ${locked?'disabled':''}>Принять</button></div></div>`}
+ <div class="h2">Мусор по маршруту</div><div class="card">${li('trash','Дом на Сыганак 18','Утро 07–09 · 24 квартиры','2 400 ₸')}</div>`}};
+
+SC.w_offer=()=>({t:'Заявка',body:`
+ <div class="big">Лёгкая уборка</div><p class="mute" style="margin:4px 0 14px">Сегодня, 18:00 · 50 минут</p>
+ <div class="card"><div class="kv"><span>Вам</span><b>4 500 ₸</b></div><div class="kv"><span>Район</span><b>Есиль, Сыганак</b></div><div class="kv"><span>Дом</span><b>Откроется после принятия</b></div><div class="kv"><span>Доступ</span><b>Клиент дома</b></div></div>
+ <div class="h2">Что нужно сделать</div><ul class="list yes">${SVC.clean.yes.map(x=>`<li>${ic('check',18)}${x}</li>`).join('')}</ul>
+ <div class="h2">Не делаем</div><ul class="list no">${SVC.clean.no.slice(0,3).map(x=>`<li>${ic('x',18)}${x}</li>`).join('')}</ul>`,
+ foot:`<button class="btn" data-act="accept" ${S.offer>25?'disabled':''}>Принять заявку</button>`});
+
+SC.w_job=()=>{const j=S.job,s=j.step;const CK=['Полы','Пыль','Санузел','Кухня','Постель','Мусор'];
+ const lab=['Еду к клиенту','Введите код клиента','Фото «до»','Уборка по чек-листу','Фото «после»','Готово'][s];
+ const panel=[
+  `<div class="card"><div class="kv"><span>Адрес</span><b>Сыганак 18, кв. 54</b></div><div class="kv"><span>Доступ</span><b>Клиент дома</b></div></div>`,
+  `<div class="card"><div class="sm mute" style="margin-bottom:8px">Попросите код у клиента</div><div class="code"><b>4</b><b>8</b><b>2</b><b>7</b></div></div>`,
+  `<div class="ph">${ic('camera',26)}<br>Снимите общий вид до начала</div>`,
+  `<div class="card">${CK.map((c,i)=>`<button class="li" data-act="check:${i}"><span class="ico" style="${j.checks[i]?'background:var(--p-acc);color:var(--p-acc-ink)':''}">${j.checks[i]?ic('check'):''}</span><div><b>${c}</b></div></button>`).join('')}</div>`,
+  `<div class="ph">${ic('camera',26)}<br>Снимите результат после уборки</div>`][s]||'';
+ const all=j.checks.every(Boolean);
+ const btn=['Я на месте','Подтвердить код','Сделать фото «до»','Все пункты выполнены','Сделать фото «после» и завершить'][s];
+ return {t:'Заказ в работе',body:`<div class="big">${lab}</div><div class="prog" style="margin:10px 0 16px"><i style="width:${Math.round(s/5*100)}%"></i></div>${panel}
+  <div class="row2" style="margin-top:14px"><button class="btn sec" data-go="c_chat">${ic('chat',18)} Чат</button><button class="btn danger" data-act="toast:Поддержка уже получила ваш сигнал">${ic('sos',18)} SOS</button></div>`,
+  foot:`<button class="btn" data-act="jobNext" ${s===3&&!all?'disabled':''}>${btn}</button>`}};
+
+SC.w_job_done=()=>({t:'Готово',body:`
+ <div style="text-align:center;padding:16px 0"><span class="avatar" style="width:72px;height:72px;margin:0 auto 14px">${ic('check',32)}</span><div class="big">Заказ выполнен</div><p class="mute">Выплата 4 500 ₸ поступит после подтверждения клиентом, не позже чем через 12 часов.</p></div>
+ <div class="card"><div class="kv"><span>Скорость принятия</span><b>8 с</b></div><div class="kv"><span>Время работы</span><b>47 мин</b></div><div class="kv"><span>Чек-лист</span><b>6 из 6</b></div><div class="kv"><span>KPI за заказ</span><b style="color:var(--p-acc)">+1,2 балла</b></div></div>`,
+ foot:`<button class="btn" data-act="toHome">К заявкам</button>`});
+
+SC.w_learn=()=>{const all=S.learn.every(x=>x>=100);return {root:1,body:`
+ <div class="top"><h2 class="big">Обучение и допуск</h2></div>
+ <div class="card"><b>Мой допуск</b>
+  <div class="kv"><span>Уборка</span><span class="pill">${ic('check',12)} Открыт</span></div>
+  <div class="kv"><span>Вынос мусора</span><span class="pill">${ic('check',12)} Открыт</span></div>
+  <div class="kv"><span>Поручения</span><span class="pill warn">${S.learn[5]>=100?'Ждёт экзамен':'В обучении'}</span></div></div>
+ <div class="h2">Модули</div>
+ <div class="card">${LES.map((l,i)=>`<button class="li" data-go="w_lesson:${i}"><span class="ico">${S.learn[i]>=100?ic('check'):ic('book')}</span><div><b>${l.t}</b><small>${l.m} мин · ${S.learn[i]}%</small><div class="prog" style="margin-top:6px"><i style="width:${S.learn[i]}%"></i></div></div></button>`).join('')}</div>
+ <button class="btn ${all?'':'sec'}" style="margin-top:14px" ${all?'':'disabled'} data-act="toast:Экзамен: 20 вопросов, проходной 85%">${all?'Пройти экзамен':'Экзамен откроется после всех модулей'}</button>`}};
+
+SC.w_lesson=p=>{const i=+p||0,l=LES[i],ans=S.quiz[i];return {t:`Модуль ${i+1}`,body:`
+ <div class="big">${l.t}</div><div class="sm mute" style="margin:2px 0 14px">${l.m} минут</div>
+ <ul class="list yes">${l.p.map(x=>`<li>${ic('check',18)}${x}</li>`).join('')}</ul>
+ <div class="h2">Проверка</div><div class="card"><b>${l.q[0]}</b><div style="margin-top:10px">${l.q[1].map((o,k)=>`<button class="opt ${ans===k?'sel':''}" data-act="quiz:${i}:${k}"><span class="rad"></span><div>${o}</div></button>`).join('')}</div>
+ ${ans==null?'':ans===l.q[2]?`<span class="pill">${ic('check',12)} Верно</span>`:`<span class="pill bad">Неверно, попробуйте ещё раз</span>`}</div>`,
+ foot:`<button class="btn" data-act="finish:${i}" ${S.quiz[i]===l.q[2]||S.learn[i]>=100?'':'disabled'}>${S.learn[i]>=100?'Модуль пройден':'Завершить модуль'}</button>`}};
+
+SC.w_money=()=>({root:1,body:`
+ <div class="top"><h2 class="big">Доход</h2></div>
+ <div class="card" style="background:var(--p-acc);color:var(--p-acc-ink);border:0"><div style="opacity:.85">Доступно к выводу</div><div class="big-n" style="margin:4px 0 12px">38 400 ₸</div><button class="btn" style="background:var(--p-acc-ink);color:var(--p-acc)" data-go="w_withdraw">Вывести</button></div>
+ <div class="card" style="margin-top:10px"><div class="kv"><span>В обработке</span><b>4 500 ₸</b></div><div class="kv"><span>За неделю</span><b>96 000 ₸</b></div><div class="kv"><span>Эта неделя, заказов</span><b>21</b></div></div>
+ <div class="h2">История</div><div class="card">${li('spark','Лёгкая уборка','Сегодня, 14:10','+4 500 ₸')}${li('spark','Лёгкая уборка','Сегодня, 11:30','+4 500 ₸')}${li('trash','Вынос мусора, утро','Сегодня, 08:20','+2 400 ₸')}${li('wallet','Вывод на Kaspi','Вчера','−30 000 ₸')}</div>`});
+
+SC.w_withdraw=()=>({t:'Вывод денег',body:`
+ <div class="fld"><label>Сумма</label><div class="chips">${[10000,20000,38400].map(a=>chip(a===38400?'Всё, 38 400 ₸':money(a),S.wd.amt===a,'wd:'+a)).join('')}</div></div>
+ <div class="h2" style="margin-top:0">Куда</div>
+ ${[['kaspi','Kaspi','Мгновенно, 0 ₸'],['halyk','Halyk','Мгновенно, 0 ₸'],['card','Банковская карта','В течение часа']].map(m=>`<button class="opt ${S.wd.m===m[0]?'sel':''}" data-act="wdm:${m[0]}"><span class="rad"></span><div><b>${m[1]}</b><small>${m[2]}</small></div></button>`).join('')}`,
+ foot:`<button class="btn" data-act="withdraw">Вывести ${money(S.wd.amt)}</button>`});
+
+SC.w_me=()=>({root:1,body:`
+ <div class="top"><h2 class="big">Профиль</h2></div>
+ <button class="pass" data-go="w_id" style="width:100%;border:0;cursor:pointer;display:flex;gap:14px;align-items:center;text-align:left"><span class="face" style="margin:0;width:56px;height:56px;font-size:20px;flex:none">АК</span><div style="flex:1"><b>Айгерим К.</b><div style="opacity:.85;font-size:13px">Допуск №AST-0412 · Серебро</div></div>${ic('qr',26)}</button>
+ <div class="h2">Работа</div><div class="card">${li('user','Анкета и дата рождения',signOf(S.bd.worker),'','c_reg')}${li('trophy','KPI и уровень','74% до Золота','','w_kpi')}${li('clock','График','Утро 07–11, вечер 18–22','','w_kpi')}${li('pin','Район','Есиль','','w_kpi')}</div>
+ <div class="h2">Правила</div><div class="card">${li('shield','Границы услуг','Что входит и что нет','','c_scope')}${li('help','Поддержка','Чат и SOS','','c_help')}</div>`});
+
+SC.w_id=()=>({t:'Мой допуск',body:`
+ <div class="pass"><div class="face">АК</div><div class="big" style="font-size:20px">Айгерим К.</div><div style="opacity:.85">Допуск №AST-0412 · Серебро</div>
+ <div class="qr">${qr(412)}</div><div style="opacity:.9;font-size:13px">Покажите клиенту. Он проверит вас по QR</div></div>
+ <div class="card" style="margin-top:12px"><div class="kv"><span>Допуск действует до</span><b>Декабрь 2027</b></div><div class="kv"><span>Личность</span><b>Проверена</b></div><div class="kv"><span>Справка</span><b>Есть</b></div><div class="kv"><span>Следующая аттестация</span><b>Через 12 мес.</b></div></div>`});
+
+SC.w_kpi=()=>({t:'KPI и уровень',body:`
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="sm mute">Ваш балл</div><div class="big-n">92</div></div><span class="pill hi">Серебро</span></div><div class="prog" style="margin-top:12px"><i style="width:74%"></i></div><div class="sm mute" style="margin-top:6px">До Золота нужно 95 баллов и 100 заказов в месяц</div></div>
+ <div class="h2">Метрики за 30 дней</div>
+ ${[['Скорость принятия','8 с',90],['Оценка клиентов','4,9',98],['Без отмен','98,8%',99],['Заказов','86 из 100',86],['Жалобы','0',100]].map(m=>`<div class="metric"><b>${m[0]}</b><span>${m[1]}</span><div class="prog"><i style="width:${m[2]}%"></i></div></div>`).join('')}
+ <div class="h2">Рейтинг района, Есиль</div>
+ <div class="card">${[['1','Данияр Т.','97'],['2','Вы','92'],['3','Асель М.','90'],['4','Ержан С.','88']].map(r=>`<div class="kv" style="${r[1]==='Вы'?'font-weight:700;color:var(--p-acc)':''}"><span style="color:inherit">${r[0]}. ${r[1]}</span><b>${r[2]}</b></div>`).join('')}</div>
+ <div class="sticky-note" style="margin-top:12px">${ic('trophy',18)}<span>По итогам года премия делится между лучшими исполнителями каждого района. Уровень даёт приоритет на заявки.</span></div>`});
+
+/* ---------- ядро ---------- */
+function cur(){const st=S.stack[S.role];return st[st.length-1]}
+let lastKey='',searchT=null;
+function render(dir){
+ const st=S.stack[S.role],c=cur(),def=SC[c.id](c.p||'');
+ const key=S.role+c.id+(c.p||'');const scr0=$('#scr');const keep=scr0&&key===lastKey&&!dir?scr0.scrollTop:0;lastKey=key;
+ let hd='';
+ if(!def.root){const prev=st[st.length-2];const pl=prev?SC[prev.id](prev.p||'').t||TABS[S.role].find(t=>t[0]===prev.id)?.[1]:'';
+  const label=prev?(SC[prev.id](prev.p||'').t||TABS[S.role].find(t=>t[0]===prev.id)[1]):'Назад';
+  hd=`<div class="hd"><button class="back" data-back aria-label="Назад: ${label}">${ic('back',18)}<span>${label}</span></button><h1>${def.t}</h1><button class="x" data-home aria-label="На главную">${ic('close',16)}</button></div>`}
+ $('#phone').dataset.style=S.style;
+ const tabs=def.root?`<nav class="tabs" aria-label="Разделы">${TABS[S.role].map(t=>`<button class="tab" data-tab="${t[0]}" ${t[0]===c.id?'aria-current="page"':''}>${ic(t[2],22)}${t[1]}</button>`).join('')}</nav>`:'';
+ $('#phone').innerHTML=`<div class="sb"><span>9:41</span><span class="bat"></span></div><div class="scr ${dir}" id="scr">${hd}${def.body}</div>${def.foot?`<div class="foot">${def.foot}</div>`:''}${tabs}<div class="toast" id="toast"></div>`;
+ $('#scr').scrollTop=keep;
+ clearTimeout(searchT);
+ if(c.id==='c_search')searchT=setTimeout(()=>{if(cur().id==='c_search'&&S.role==='client'){const s=S.stack.client;s[s.length-1]={id:'c_match'};render('push')}},2600);
+ chrome();
+}
+const MAP={client:[['Главная','home'],['Услуга','c_service:clean'],['Оформление','c_order:clean'],['Оплата','c_pay'],['Поиск','c_search'],['Исполнитель найден','c_match'],['Карточка допуска','c_verify'],['Отслеживание','c_track'],['Чат','c_chat'],['Приёмка и оценка','c_done'],['Границы услуги','c_scope'],['Способы оплаты','c_methods'],['Помощь','c_help'],['Заказы','orders'],['Профиль','profile'],['Регистрация','c_reg']],
+ worker:[['Заявки','w_home'],['Детали заявки','w_offer'],['Заказ в работе','w_job'],['Заказ выполнен','w_job_done'],['Обучение','w_learn'],['Модуль','w_lesson:1'],['Доход','w_money'],['Вывод денег','w_withdraw'],['Профиль','w_me'],['Цифровой допуск','w_id'],['KPI и уровень','w_kpi'],['Анкета','c_reg'],['Границы услуги','c_scope']]};
+function chrome(){
+ $('#segRole').innerHTML=[['client','Клиент'],['worker','Исполнитель']].map(r=>`<button data-role="${r[0]}" aria-pressed="${S.role===r[0]}">${r[1]}</button>`).join('');
+ $('#segStyle').innerHTML=STYLES.map(r=>`<button data-style="${r[0]}" aria-pressed="${S.style===r[0]}">${r[1]}</button>`).join('');
+ $('#map').innerHTML=MAP[S.role].map(m=>`<button data-jump="${m[1]}">${m[0]}</button>`).join('')}
+function toast(t){const e=$('#toast');if(!e)return;e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function go(id,p){S.stack[S.role].push({id,p});render('push')}
+function back(){const st=S.stack[S.role];if(st.length>1){st.pop();render('pop')}}
+function setRoot(id){S.stack[S.role]=[{id}];render('')}
+function advance(){const j=S.job;if(j.step>=5)return;j.step++;if(j.step===4)j.checks=j.checks.map(()=>1);render('')}
+function act(n,a,b){const o=S.order;
+ switch(n){
+  case 'size':o.size=a;break;case 'area':o.area=a;break;case 'addon':o.addons[a]=!o.addons[a];break;
+  case 'when':o.when=[a,b].filter(Boolean).join(':');break;
+  case 'access':o.access=a;break;case 'pay':o.pay=a;break;case 'slot':o.slots[a]=!o.slots[a];break;
+  case 'budget':o.budget=+a;break;case 'kind':o.kind=a;break;case 'pack':o.pack=a;break;
+  case 'scope':S.stack[S.role][S.stack[S.role].length-1].p=a;break;
+  case 'startOrder':o.svc=a;go('c_order',a);return;
+  case 'placeOrder':S.job={placed:true,step:0,checks:[0,0,0,0,0,0]};S.rate=0;S.tip=0;S.confirmed=false;S.stack.client=[{id:'home'},{id:'c_search'}];render('push');return;
+  case 'cancelOrder':S.job.placed=false;S.stack.client=[{id:'home'}];render('pop');setTimeout(()=>toast('Заказ отменён, деньги возвращены'),50);return;
+  case 'toTrack':S.stack.client[S.stack.client.length-1]={id:'c_track'};render('push');return;
+  case 'jobNext':{const was=S.job.step;advance();if(was===4){S.stack.worker=[{id:'w_home'},{id:'w_job_done'}];if(S.role==='worker')render('push')}return}
+  case 'say':S.chat.push({me:1,t:a});S.chat.push({me:0,t:'Хорошо, поняла.'});break;
+  case 'rate':S.rate=+a;break;case 'tip':S.tip=+a;break;
+  case 'confirm':{S.confirmed=true;const k=S.order.svc;if(k==='clean'||k==='errand')S.combo[k]=S.combo[k]>=5?0:S.combo[k]+1;break}
+  case 'again':S.confirmed=false;S.job={placed:false,step:0,checks:[0,0,0,0,0,0]};S.stack.client=[{id:'home'}];render('pop');return;
+  case 'online':S.online=!S.online;break;
+  case 'accept':if(S.offer>25)return;S.job={placed:true,step:0,checks:[0,0,0,0,0,0]};S.stack.worker=[{id:'w_home'},{id:'w_job'}];render('push');return;
+  case 'check':S.job.checks[+a]=S.job.checks[+a]?0:1;break;
+  case 'toHome':S.job={placed:false,step:0,checks:[0,0,0,0,0,0]};S.offer=30;S.stack.worker=[{id:'w_home'}];render('pop');return;
+  case 'quiz':S.quiz[+a]=+b;break;
+  case 'finish':S.learn[+a]=100;back();setTimeout(()=>toast('Модуль пройден'),50);return;
+  case 'wd':S.wd.amt=+a;break;case 'wdm':S.wd.m=a;break;
+  case 'withdraw':back();setTimeout(()=>toast('Заявка на вывод принята'),50);return;
+  case 'regSave':back();setTimeout(()=>toast('Сохранено'),50);return;
+  case 'toast':toast([a,b].filter(Boolean).join(':'));return;
+ }
+ render('')}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-go],[data-back],[data-home],[data-tab],[data-act],[data-role],[data-style],[data-jump]');if(!t)return;const d=t.dataset;
+ if(d.role!==undefined){S.role=d.role;render('');return}
+ if(d.style!==undefined){S.style=d.style;render('');return}
+ if(d.jump!==undefined){const [id,...r]=d.jump.split(':'),p=r.join(':');const root=ROOTS[S.role];
+  if(['c_track','w_job'].includes(id)){S.job={placed:true,step:2,checks:[0,0,0,0,0,0]}}
+  if(id==='c_done'){S.job={placed:true,step:5,checks:[1,1,1,1,1,1]};S.confirmed=false}
+  if(id==='w_job_done'){S.job={placed:true,step:5,checks:[1,1,1,1,1,1]}}
+  if(['c_match','c_search'].includes(id))S.job={placed:true,step:0,checks:[0,0,0,0,0,0]};
+  S.stack[S.role]=root.includes(id)?[{id}]:[{id:root[0]},{id,p}];render('push');return}
+ if(d.back!==undefined){back();return}
+ if(d.home!==undefined){S.stack[S.role]=[{id:ROOTS[S.role][0]}];render('pop');setTimeout(()=>toast('Черновик сохранён'),50);return}
+ if(d.tab){setRoot(d.tab);return}
+ if(d.go){const [id,...r]=d.go.split(':');go(id,r.join(':'));return}
+ if(d.act){const [n,a,...r]=d.act.split(':');act(n,a,r.join(':'))}});
+document.addEventListener('submit',e=>{if(e.target.id==='chatf'){e.preventDefault();const v=$('#chatin').value.trim();if(!v)return;S.chat.push({me:1,t:v});render('');const i=$('#chatin');i&&i.focus();const sc=$('#scr');sc.scrollTop=sc.scrollHeight}});
+document.addEventListener('change',e=>{if(e.target.id==='bdIn'&&e.target.value){S.bd[S.role]=e.target.value;render('')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))back()});
+setInterval(()=>{if(S.role==='worker'&&['w_home','w_offer'].includes(cur().id)&&!S.job.placed&&S.online){S.offer=S.offer<=0?30:S.offer-1;const locked=S.offer>25;
+ const t=$('#offT'),b=$('#offB'),n=$('#offN');if(t)t.textContent=S.offer+' с';if(n)n.textContent=locked?'Сейчас окно приоритета Золото. Для вас откроется через '+(S.offer-25)+' с':'Заявка открыта для вас, пока её не взяли';
+ document.querySelectorAll('[data-act=accept]').forEach(x=>x.disabled=locked)}},1000);
+render('');
+})();
+</script>
+
+
+</body>
+</html>

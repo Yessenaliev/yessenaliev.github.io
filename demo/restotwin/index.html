@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RestoTwin 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07110c;--bg2:#0c1a13;--card:#112219;--card2:#16301f;--line:#24402f;--tx:#e6f2ea;--mu:#8fa99a;--ac:#5fdc8f;--ac2:#2c9d5e;--warn:#f0a640;--bad:#ff6b5e;--blue:#5ec8ff;--vio:#b48cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:500 14px/1.45 Manrope,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+header{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0a160f;border-bottom:1px solid var(--line);z-index:5}
+.logo{font-weight:800;font-size:17px;letter-spacing:.2px}.logo i{color:var(--ac);font-style:normal}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13px;white-space:nowrap}
+.chip:hover{border-color:var(--ac)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.demo{margin-left:auto;border:1px solid var(--warn);color:var(--warn);border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.clock{font:600 13px 'IBM Plex Mono',monospace;color:var(--ac);display:flex;align-items:center;gap:6px}
+.clock:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac)}
+main{flex:1;display:flex;min-height:0}
+#stage{flex:1;position:relative;min-width:0;background:radial-gradient(ellipse at 50% 40%,#12261a,#07110c 70%)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;will-change:transform}
+.zn{padding:5px 11px;border-radius:12px;background:#0b1a12e6;border:1.5px solid var(--ac);font-weight:700;font-size:12px;cursor:pointer;text-align:center;line-height:1.2}
+.zn small{display:block;color:var(--mu);font-weight:600;font-size:10.5px}
+.zn:hover{background:#16301f}
+.tbl{min-width:34px;padding:2px 6px;border-radius:9px;background:#0b1a12ee;border:1.5px solid var(--line);font:600 11px 'IBM Plex Mono',monospace;text-align:center;cursor:pointer;line-height:1.25}
+.tbl b{display:block;font:800 12px Manrope;color:var(--tx)}
+.tbl.ok{border-color:var(--ac)}.tbl.warn{border-color:var(--warn);color:var(--warn)}.tbl.bad{border-color:var(--bad);color:var(--bad);background:#2a0f0cf0}.tbl.free{opacity:.6}.tbl.eat{border-color:#3aa6a0;color:#7fd8d2}
+.tbl.sel{outline:2px solid #fff}
+.stf{padding:1px 6px;border-radius:7px;font-size:10px;font-weight:700;background:#000a;color:#fff;border:1px solid #fff3;pointer-events:none}
+.cam{padding:3px 8px;border-radius:8px;font:700 10.5px 'IBM Plex Mono',monospace;background:#0b1a12;border:1.5px solid var(--blue);color:var(--blue);cursor:pointer}
+.cam.on{background:var(--blue);color:#06202e}
+#bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#bar>*{pointer-events:auto}
+.b{padding:10px 15px;border-radius:12px;border:1.5px solid var(--line);background:#0b1a12e6;font-weight:700;font-size:13px}
+.b:hover{border-color:var(--ac)}
+.b.on{border-color:var(--ac);color:var(--ac)}
+.b.pri{background:var(--ac);color:#06210f;border-color:var(--ac)}
+.b.pri.on{background:#fff}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1a12e6}
+.seg button{padding:9px 11px;font:700 12px 'IBM Plex Mono',monospace}
+.seg button.on{background:var(--ac);color:#06210f}
+.hint{color:var(--mu);font-size:12px;padding:6px 8px;background:#0b1a12b0;border-radius:8px}
+#tour{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:#0b1a12f2;border:1.5px solid var(--ac);border-radius:14px;padding:12px 14px;display:none;z-index:3}
+#tour h3{font-size:15px;margin-bottom:3px}#tour p{color:#c5d8cc;font-size:13px}
+#tour .tn{display:flex;gap:8px;align-items:center;margin-top:9px}
+#tour .dots{display:flex;gap:4px;flex:1}#tour .dots i{height:4px;flex:1;border-radius:2px;background:var(--line)}#tour .dots i.on{background:var(--ac)}
+.sm{padding:4px 11px;border-radius:8px;border:1px solid var(--line);font-weight:700}.sm:hover{border-color:var(--ac)}
+#pov{position:absolute;left:12px;top:12px;border:2px solid var(--blue);border-radius:8px;pointer-events:none;display:none;z-index:2}
+#pov span{position:absolute;left:0;right:0;top:0;padding:3px 7px;background:#001a26cc;font:700 10.5px 'IBM Plex Mono';color:var(--blue)}
+#pov em{position:absolute;left:0;right:0;bottom:0;padding:4px 7px;background:#001a26dd;font:600 11px Manrope;font-style:normal;color:#d7f1ff}
+#povx{position:absolute;pointer-events:auto;display:none;z-index:3}
+aside{width:410px;flex:none;border-left:1px solid var(--line);background:var(--bg2);overflow-y:auto;padding:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:11px}
+.card h4{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--ac);margin-bottom:8px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h4 small{color:var(--mu);text-transform:none;letter-spacing:0;font-weight:600;font-size:11.5px}
+h2{font-size:21px;line-height:1.2;margin-bottom:4px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:12px}
+.k3{grid-template-columns:repeat(3,1fr)!important}.k3 .k b{font-size:16px}.k3 .k{padding:8px 9px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.k small{display:block;color:var(--mu);font-size:11px;font-weight:600}
+.k b{font-size:20px;font-weight:800;font-family:Manrope}.k em{font-style:normal;font-size:11px;color:var(--mu);display:block}
+.k.bad b{color:var(--bad)}.k.warn b{color:var(--warn)}.k.ok b{color:var(--ac)}
+.row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #ffffff10}
+.row:first-of-type{border-top:0}
+.row .g{flex:1;min-width:0}.row .g b{display:block;font-size:13.5px}.row .g small{color:var(--mu);font-size:11.5px;display:block}
+.row .v{font:600 13px 'IBM Plex Mono',monospace;text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid var(--line);color:var(--mu)}
+.pill.ok{color:var(--ac);border-color:var(--ac2)}.pill.warn{color:var(--warn);border-color:#8a5d17}.pill.bad{color:var(--bad);border-color:#8a2c25}.pill.blue{color:var(--blue);border-color:#1f6f8f}.pill.vio{color:var(--vio);border-color:#5b4a8a}
+.pb{height:6px;border-radius:4px;background:#ffffff14;overflow:hidden;margin-top:5px}.pb i{display:block;height:100%;background:var(--ac);border-radius:4px;transition:width .4s}
+.pb i.warn{background:var(--warn)}.pb i.bad{background:var(--bad)}
+.tm{font:600 13px 'IBM Plex Mono',monospace}.tm.warn{color:var(--warn)}.tm.bad{color:var(--bad)}.tm.ok{color:var(--ac)}
+.task{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:9px}
+.task.bad{border-left-color:var(--bad)}.task.ok{border-left-color:var(--ac)}.task.blue{border-left-color:var(--blue)}
+.task .t1{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.task b{display:block;margin:3px 0 2px;font-size:14px}.task p{color:#c5d8cc;font-size:12.5px}
+.task .act{margin-top:8px;display:flex;gap:7px;flex-wrap:wrap}
+.btn{padding:8px 13px;border-radius:10px;background:var(--ac);color:#06210f;font-weight:800;font-size:13px}
+.btn:hover{filter:brightness(1.1)}.btn.g2{background:transparent;border:1.5px solid var(--line);color:var(--tx)}.btn.g2:hover{border-color:var(--ac)}.btn:disabled{opacity:.4;cursor:default}
+.grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cell{border:1.5px solid var(--line);border-radius:10px;padding:5px;text-align:center;font:600 11px 'IBM Plex Mono',monospace;cursor:pointer;background:var(--card)}
+.cell b{display:block;font:800 13px Manrope}.cell.ok{border-color:var(--ac)}.cell.warn{border-color:var(--warn)}.cell.bad{border-color:var(--bad);background:#2a0f0c}.cell.free{opacity:.55}.cell.eat{border-color:#3aa6a0}
+.feed{font-size:12.5px}.feed .f{display:flex;gap:8px;padding:5px 0;border-top:1px solid #ffffff10}.feed .f:first-child{border-top:0}
+.feed .s{flex:none;width:62px;font:700 10.5px 'IBM Plex Mono';padding-top:2px}.feed .s.cam{color:var(--blue)}.feed .s.pos{color:var(--vio)}.feed .tt{color:var(--mu);font:500 10.5px 'IBM Plex Mono';flex:none;padding-top:2px}
+.note{font-size:12px;color:var(--mu);border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-bottom:11px}
+.stars{color:#ffc94d;letter-spacing:1px}
+.rev{padding:8px 0;border-top:1px solid #ffffff10;font-size:13px}.rev:first-child{border-top:0}.rev small{color:var(--mu)}
+.big{font-size:34px;font-weight:800;line-height:1}
+/* modal */
+#modal{position:fixed;inset:0;background:#030906e8;backdrop-filter:blur(6px);z-index:20;display:none;overflow-y:auto;padding:20px}
+#modal .in{max-width:880px;margin:0 auto}
+#modal h1{font-size:30px;margin:6px 0 4px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+.rc{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px;position:relative;min-height:112px}
+.rc:hover{border-color:var(--ac);background:var(--card2)}
+.rc b{display:block;font-size:15px;margin:6px 0 3px}.rc span{color:var(--mu);font-size:12px;display:block}
+.rc .cnt{position:absolute;right:10px;top:10px}
+.rc .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#06210f}
+.gl{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);font-weight:800;margin:6px 0 8px}
+#toasts{position:fixed;left:14px;top:64px;display:flex;flex-direction:column;gap:7px;z-index:10;pointer-events:none;max-width:340px}
+.ts{background:#0b1a12f5;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:8px 11px;font-size:12.5px;animation:in .3s}
+.ts.bad{border-left-color:var(--bad)}.ts.ok{border-left-color:var(--ac)}
+@keyframes in{from{opacity:0;transform:translateX(-14px)}}
+/* guest phone */
+.phone{background:#0a1510;border:2px solid #2d4a39;border-radius:26px;padding:12px;margin-bottom:11px}
+.ph{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.av{width:46px;height:46px;border-radius:50%;border:3px solid #fff3;flex:none}
+.pts{margin-left:auto;font:800 17px 'IBM Plex Mono';color:#ffc94d}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chips button{padding:5px 9px;border-radius:8px;border:1.5px solid var(--line);font:700 12px 'IBM Plex Mono'}
+.chips button.on{border-color:var(--ac);color:var(--ac)}.chips button.x{opacity:.4}
+.starbtn{font-size:26px;color:#3b4d42;padding:0 2px}.starbtn.on{color:#ffc94d}
+textarea{width:100%;background:#0c1a13;border:1.5px solid var(--line);border-radius:10px;color:var(--tx);padding:8px 10px;font:500 13px Manrope;resize:vertical;min-height:64px;margin:6px 0}
+textarea:focus{outline:0;border-color:var(--ac)}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sk{border:1.5px solid var(--line);border-radius:12px;padding:9px;text-align:center}.sk.eq{border-color:var(--ac)}
+.sk .av{margin:0 auto 6px}.sk b{font-size:12.5px;display:block}.sk small{color:var(--mu);font-size:11px;display:block;margin-bottom:5px}
+@media(max-width:860px){main{flex-direction:column}#stage{flex:none;height:56vh}aside{width:auto;flex:1;border-left:0;border-top:1px solid var(--line)}.demo{display:none}#bar .hint{display:none}.b{padding:8px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Resto<i>Twin</i></div>
+  <div class="seg" id="br"><button data-b="0" class="on">Лаундж</button><button data-b="1">Зал</button></div>
+  <button class="chip" id="roleChip"><span class="dot"></span><span id="roleName">Кто вы</span></button>
+  <button class="chip" id="helpBtn" title="Как читать экран">? Помощь</button>
+  <span class="demo">Демо · данные условные</span>
+  <span class="clock" id="clock">19:00:00</span>
+</header>
+<main>
+  <section id="stage">
+    <canvas id="cv"></canvas>
+    <div id="labels"></div>
+    <div id="pov"><span id="povT"></span><em id="povE"></em></div>
+    <div id="tour"><h3 id="tourH"></h3><p id="tourP"></p><div class="tn"><button class="sm" id="tPrev">‹</button><div class="dots" id="tDots"></div><button class="sm" id="tNext">›</button><button class="sm" id="tClose">✕</button></div></div>
+    <div id="bar">
+      <button class="b pri" id="bTour">Путь гостя</button>
+      <button class="b" id="bOrbit">Облёт</button>
+      <button class="b" id="bCams">Камеры</button>
+      <button class="b on" id="bTables">Столы</button>
+      <button class="b on" id="bStaff">Персонал</button>
+      <div class="seg" id="spd"><button data-v="1">1×</button><button data-v="15" class="on">15×</button><button data-v="60">60×</button><button data-v="0">❚❚</button></div>
+      <span class="hint">Крутите сцену мышью · колесо — приближение · нажмите стол, чтобы увидеть детали · <b style="color:var(--ac)">●</b> норма <b style="color:var(--warn)">●</b> скоро <b style="color:var(--bad)">●</b> опоздание</span>
+    </div>
+  </section>
+  <aside id="panel"></aside>
+</main>
+<div id="modal"></div>
+<div id="toasts"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ утилиты ============ */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),PK=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/ | /g,' ')+' ₸';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clockStr=t=>{t=Math.floor(t);const h=Math.floor(t/3600)%24,m=Math.floor(t/60)%60,s=t%60;return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')};
+const hm=t=>clockStr(t).slice(0,5);
+
+/* ============ данные ============ */
+const MENU=[['Бешбармак','hot',1080,6200],['Лагман','hot',840,3400],['Стейк рибай','hot',1200,12800],['Плов','hot',900,3900],['Сёмга гриль','hot',1080,9800],
+ ['Цезарь с курицей','cold',420,3600],['Греческий салат','cold',360,3100],['Тартар из говядины','cold',480,5200],
+ ['Лимонад','bar',240,1800],['Негрони','bar',300,3800],['Чай чайник','bar',180,1600],['Капучино','bar',210,1500]];
+const STN={hot:'Горячий цех',cold:'Холодный цех',bar:'Бар'};
+const STAGES={greet:['Подход к гостям',120],order:['Приём заказа',240],cook:['Приготовление','по блюду'],serve:['Подача готового',90],pay:['Счёт и расчёт',180],clear:['Уборка стола',240]};
+const ROLEC={waiter:'#5fdc8f',cook:'#f0a640',chef:'#ff8f5e',bar:'#b48cff',dish:'#5ec8ff',admin:'#ffd166',manager:'#ff6fb5'};
+const ROLEN={waiter:'Официант',cook:'Повар',chef:'Шеф-повар',bar:'Бармен',dish:'Мойщица',admin:'Администратор',manager:'Управляющий'};
+const mk=(id,name,role,q,extra={})=>Object.assign({id,name,role,q,m:{acts:0,ok:0,thanks:0,stars:[]}},extra);
+const STAFF=[
+ mk('w1','Айдар','waiter',.84,{tables:[1,2,3,4],home:[2.4,-5]}),
+ mk('w2','Мадина','waiter',.7,{tables:[5,6,7,8],home:[2.4,-3]}),
+ mk('w3','Тимур','waiter',.92,{tables:[9,10,11,12],home:[2.4,-1]}),
+ mk('c1','Серик','cook',.85,{st:'hot',home:[7.4,-6.2]}),
+ mk('c2','Бауыржан','cook',.72,{st:'hot',home:[9.8,-6.2]}),
+ mk('c3','Асель','cook',.9,{st:'cold',home:[7.2,-0.9]}),
+ mk('chef','Нурлан','chef',.95,{home:[5.2,-3]}),
+ mk('b1','Данияр','bar',.88,{st:'bar',home:[6.2,2.5]}),
+ mk('d1','Гульназ','dish',.9,{home:[10.2,2.6]}),
+ mk('a1','Алия','admin',.93,{home:[-9,6.5]}),
+ mk('m1','Ерлан','manager',.9,{home:[0,2.75]})
+];
+const byId=id=>STAFF.find(s=>s.id===id);
+STAFF.forEach(s=>{const n=RI(24,40);s.m.acts=n;s.m.ok=Math.round(n*s.q);s.m.thanks=s.role==='waiter'?RI(4,12):0;if(s.role==='waiter')for(let i=0;i<10;i++)s.m.stars.push(clamp(Math.round(5-(1-s.q)*6*Math.random()*2-Math.random()*.6),2,5))});
+const score=s=>{const ot=s.m.acts?s.m.ok/s.m.acts:1;const av=s.m.stars.length?s.m.stars.reduce((a,b)=>a+b,0)/s.m.stars.length:null;const v=av===null?ot*5:(.6*ot+.4*av/5)*5;return Math.round(v*10)/10};
+const onTime=s=>s.m.acts?Math.round(100*s.m.ok/s.m.acts):100;
+
+const S={t:19*3600+10*60,speed:15,role:null,pos:'iiko',sel:null,feed:[],alerts:[],reviews:[],revenue:0,checks:0,guestsServed:0,thanks:0,
+ stage:{greet:{n:40,ok:31,sum:40*104},order:{n:38,ok:33,sum:38*175},cook:{n:70,ok:52,sum:70*640},serve:{n:36,ok:25,sum:36*96},pay:{n:34,ok:28,sum:34*140},clear:{n:34,ok:26,sum:34*190}},
+ dish:{dirty:46,clean:130},tickets:[],tid:300,gTable:5,layers:{tables:true,staff:true,cams:false},camSel:null,orbit:false,tour:-1,paused:false};
+S.revenue=1184000;S.checks=29;S.guestsServed=96;
+S.reviews=[{t:S.t-1500,stars:5,text:'Очень внимательный официант, блюда подали горячими.',waiter:'w3',tb:8},{t:S.t-2600,stars:3,text:'Долго ждали, пока подойдут и примут заказ.',waiter:'w2',tb:6},{t:S.t-3400,stars:5,text:'Бешбармак огонь, спасибо шефу!',waiter:'w1',tb:2}];
+const G={name:'Алмас',pts:1250,visits:14,thanks:9,reviews:6,skin:'basic',owned:{basic:1},stars:0,draft:'',thx:{w:0,c:0},sent:false,log:[]};
+const SKINS=[{id:'basic',n:'Обычный',price:0,c:'#9ad3b0'},{id:'chef',n:'Колпак шефа',price:600,c:'#f2f2f2'},{id:'gold',n:'Золотой гость',price:800,c:'#ffd166'},{id:'neon',n:'Неон',price:1200,c:'#5ec8ff'},{id:'ruby',n:'Рубин',price:1500,c:'#ff6b81'},{id:'ghost',n:'Призрак',price:2000,c:'#b48cff'}];
+const skinC=id=>SKINS.find(s=>s.id===id).c;
+const GTOP=[{n:'Динара К.',v:171},{n:'Марат С.',v:122},{n:'Жанна Т.',v:96}];
+const gScore=()=>G.visits*2+G.thanks*3+G.reviews*4;
+const gLevel=v=>v<60?['Новичок',60]:v<120?['Постоянный',120]:v<200?['Друг дома',200]:['Легенда',200];
+
+/* ============ столы ============ */
+const TP=[];[-5.5,-2.2,1.1].forEach((z,r)=>[-10.2,-7,-3.8,-0.6].forEach((x,c)=>TP.push([x,z])));
+const CAMS=[{id:1,n:'Зал · запад',p:[-11.5,2.9,-7.5],l:[-5,0,-3]},{id:2,n:'Зал · восток',p:[3.3,2.9,-7.6],l:[-4,0,-2]},{id:3,n:'Зал · юг',p:[3.3,2.9,3.4],l:[-5,0,0.8]},
+ {id:4,n:'Кухня',p:[11.5,2.9,-7.5],l:[7.5,0,-3.5]},{id:5,n:'Бар',p:[8,2.9,1.2],l:[6.2,0,3.5]},{id:6,n:'Вход',p:[-1.5,2.9,7.6],l:[-6,0,5.5]}];
+const TB=TP.map((p,i)=>{const tb={id:i+1,x:p[0],z:p[1],st:'free',since:0,next:null,guests:0,waiter:i<4?'w1':i<8?'w2':'w3',tickets:[],late:0,log:[],check:0,mine:false,flag:false};
+ tb.cam=[0,1,2].map(k=>CAMS[k]).sort((a,b)=>Math.hypot(a.p[0]-tb.x,a.p[2]-tb.z)-Math.hypot(b.p[0]-tb.x,b.p[2]-tb.z))[0].id;return tb});
+const tbById=id=>TB.find(t=>t.id===id);
+const ACTW=['greet','order','serve','pay','clear'];
+const SLAS={seated:120,menu:240,ready:90,bill:180,dirty:240};
+function slaOf(tb){if(tb.st==='cooking')return Math.max(60,...tb.tickets.map(t=>t.norm));return SLAS[tb.st]||0}
+function lvl(tb){const s=slaOf(tb);if(!s)return tb.st==='eating'?'eat':'free';const r=(S.t-tb.since)/s;return r>1?'bad':r>.75?'warn':'ok'}
+const STN_NAME={seated:'Ждут подхода',menu:'Выбирают',cooking:'Готовится',ready:'Блюда готовы',eating:'Едят',bill:'Ждут счёт',dirty:'Не убран',free:'Свободен'};
+const ACTL={greet:['Подошёл','Подойти к гостям, принести меню'],order:['Заказ принят','Принять заказ'],serve:['Подал','Забрать на раздаче и подать'],pay:['Рассчитал','Принести счёт и рассчитать'],clear:['Убрал','Убрать стол, сдать посуду']};
+const POSN=()=>S.pos==='iiko'?'iiko':'R-Keeper';
+
+function feed(src,txt,cam){S.feed.unshift({t:S.t,src,txt,cam});if(S.feed.length>50)S.feed.pop()}
+function tlog(tb,txt){tb.log.unshift({t:S.t,txt});if(tb.log.length>12)tb.log.pop()}
+const ME={waiter:'w1',cook:'c1',bar:'b1'};
+const visible=a=>!!S.role&&a.roles.includes(S.role)&&(!ME[S.role]||!a.who||a.who===ME[S.role]);
+function alertAdd(level,txt,key,roles,who){if(key&&S.alerts.some(a=>a.key===key))return;const a={t:S.t,level,txt,key,roles,who};S.alerts.unshift(a);if(S.alerts.length>30)S.alerts.pop();if(visible(a))toast(txt,level)}
+function toast(txt,level='warn'){const d=document.createElement('div');d.className='ts '+level;d.textContent=txt;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),5200);while($('#toasts').children.length>3)$('#toasts').firstChild.remove()}
+function setSt(tb,st,nx){tb.st=st;tb.since=S.t;tb.flag=false;tb.next=nx?{a:nx[0],due:S.t+nx[1]}:null}
+function rec(kind,who,el,sla,tb){const ok=el<=sla,g=S.stage[kind];g.n++;g.sum+=el;if(ok)g.ok++;if(who){const m=byId(who).m;m.acts++;if(ok)m.ok++}if(!ok&&tb)tb.late++;return ok}
+const wload=w=>TB.filter(t=>t.waiter===w.id&&t.next&&ACTW.includes(t.next.a)).length;
+const dl=(w,f,s)=>Math.random()<w.q?R(f[0],f[1]):R(s[0],s[1]);
+
+function makeTickets(tb,t0){
+  const n=tb.guests+RI(0,2),items=[];for(let i=0;i<n;i++)items.push(PK(MENU));
+  const by={};items.forEach(it=>(by[it[1]]=by[it[1]]||[]).push(it));
+  tb.check=Math.round(items.reduce((a,b)=>a+b[3],0)*1.1);tb.tickets=[];
+  Object.entries(by).forEach(([st,arr])=>{
+    const pool=STAFF.filter(s=>s.st===st);const open=c=>S.tickets.filter(t=>!t.done&&t.cook===c.id).length;
+    const cook=pool.sort((a,b)=>open(a)-open(b))[0];const norm=Math.max(...arr.map(a=>a[2]));
+    const load=S.tickets.filter(t=>!t.done).length;
+    let due=t0+norm*(Math.random()<cook.q?R(.65,.98):R(1.12,1.6))*(1+.02*load);
+    due=Math.max(due,S.t+R(5,90));
+    const tk={id:++S.tid,tb:tb.id,st,items:arr.map(a=>a[0]),t0,norm,due,cook:cook.id,done:0,flag:false};
+    S.tickets.push(tk);tb.tickets.push(tk)});
+  return n}
+function finishTicket(tk,by){
+  tk.done=S.t;const c=byId(tk.cook),el=S.t-tk.t0;rec('cook',c.id,el,tk.norm);
+  const tb=tbById(tk.tb);feed('pos',`Позиции готовы: стол ${tb.id}, ${STN[tk.st].toLowerCase()} · ${mmss(el)} при норме ${mmss(tk.norm)}`);
+  if(tb.tickets.every(t=>t.done)){const w=byId(tb.waiter);setSt(tb,'ready',['serve',dl(w,[25,80],[120,300])]);tlog(tb,'Всё готово, ждёт подачи');feed('pos',`Заказ стола ${tb.id} полностью готов — раздача`);
+    const a=actors[w.id];if(a)a.seg([{to:[3.4,-3],hold:1.2}])}
+  S.tickets=S.tickets.filter(t=>!t.done||S.t-t.done<1800)}
+function doAct(tb){
+  if(!tb.next)return;const a=tb.next.a,w=byId(tb.waiter),el=S.t-tb.since;
+  if(a==='arrive'){tb.guests=RI(2,4);tb.late=0;tb.mine=false;setSt(tb,'seated',['greet',dl(w,[40,110],[150,420])]);tlog(tb,`Сели ${tb.guests} гостя`);feed('cam',`Стол ${tb.id}: гости заняли места — таймер подхода запущен`,tb.cam);return}
+  if(a==='greet'){rec('greet',w.id,el,120,tb);tlog(tb,`Официант подошёл через ${mmss(el)}`);feed('cam',`Стол ${tb.id}: подход официанта через ${mmss(el)} (норма 02:00) · ${w.name}`,tb.cam);setSt(tb,'menu',['order',R(100,240)]);visit(w,tb);return}
+  if(a==='order'){rec('order',w.id,el,240,tb);const n=makeTickets(tb,S.t);tlog(tb,`Заказ принят: ${n} поз.`);feed('pos',`Заказ открыт: стол ${tb.id}, ${n} поз., ${money(tb.check)} → кухня`);setSt(tb,'cooking',null);visit(w,tb);return}
+  if(a==='serve'){const ok=rec('serve',w.id,el,90,tb);tlog(tb,`Подано через ${mmss(el)} после готовности`);feed('cam',`Стол ${tb.id}: блюда поданы через ${mmss(el)} после раздачи (норма 01:30)`,tb.cam);setSt(tb,'eating',['askbill',R(1100,2000)]);visit(w,tb,true);return}
+  if(a==='askbill'){setSt(tb,'bill',['pay',dl(w,[40,140],[220,420])]);tlog(tb,'Гости просят счёт');feed('pos',`Стол ${tb.id}: гости попросили счёт`);return}
+  if(a==='pay'){rec('pay',w.id,el,180,tb);S.revenue+=tb.check;S.checks++;S.guestsServed+=tb.guests;tlog(tb,`Расчёт ${money(tb.check)}`);feed('pos',`Заказ закрыт: стол ${tb.id}, ${money(tb.check)}`);genReview(tb,w);
+    if(tb.mine){const b=Math.round(tb.check/100);G.pts+=b;G.log.unshift(`+${b} баллов за визит (${money(tb.check)})`);toast(`Гостю начислено ${b} баллов`,'ok')}
+    setSt(tb,'dirty',['clear',dl(w,[60,180],[260,520])]);visit(w,tb);return}
+  if(a==='clear'){rec('clear',w.id,el,240,tb);S.dish.dirty+=tb.guests*3;tlog(tb,`Стол убран за ${mmss(el)}`);feed('cam',`Стол ${tb.id}: убран за ${mmss(el)} (норма 04:00) — посуда на мойку`,tb.cam);tb.guests=0;setSt(tb,'free',['arrive',R(40,420)]);visit(w,tb);return}
+}
+function genReview(tb,w){
+  if(Math.random()>.55&&!tb.mine)return;
+  const st=clamp(Math.round(5-tb.late*1.1+R(-.5,.4)),1,5);
+  const T={5:['Отличное обслуживание, всё вовремя!','Вкусно и быстро. Официант — молодец.','Спасибо за гостеприимство!'],4:['Хорошо, но блюда чуть остыли.','В целом отлично, ждали счёт долговато.'],3:['Долго ждали, пока подойдут.','Еда хорошая, сервис средний.'],2:['Заказ принесли очень поздно.'],1:['Никто не подходил, ушли.']};
+  S.reviews.unshift({t:S.t,stars:st,text:PK(T[st]),waiter:w.id,tb:tb.id});w.m.stars.push(st);if(w.m.stars.length>20)w.m.stars.shift();
+  if(st>=5&&Math.random()<.4){w.m.thanks++;S.thanks++}if(S.reviews.length>30)S.reviews.pop()}
+function userAct(id){const tb=tbById(id);if(!tb||!tb.next||!ACTW.includes(tb.next.a))return;doAct(tb)}
+
+/* ============ симуляция ============ */
+function seedTables(){
+  const sts=['free','seated','menu','cooking','cooking','eating','eating','eating','bill','dirty','seated','cooking'];
+  TB.forEach((tb,i)=>{const st=sts[i],w=byId(tb.waiter);tb.guests=st==='free'?0:RI(2,4);
+    if(st==='free'){setSt(tb,'free',['arrive',R(10,200)])}
+    else if(st==='seated'){setSt(tb,'seated',['greet',R(8,70)]);tb.since=S.t-R(20,110)}
+    else if(st==='menu'){setSt(tb,'menu',['order',R(20,90)]);tb.since=S.t-R(30,120)}
+    else if(st==='cooking'){const t0=S.t-R(120,600);makeTickets(tb,t0);setSt(tb,'cooking',null);tb.since=t0}
+    else if(st==='eating'){setSt(tb,'eating',['askbill',R(200,1200)]);tb.since=S.t-R(100,900)}
+    else if(st==='bill'){setSt(tb,'bill',['pay',R(20,100)]);tb.since=S.t-R(10,80)}
+    else if(st==='dirty'){setSt(tb,'dirty',['clear',R(30,150)]);tb.since=S.t-R(30,150)}})}
+function step(dt){
+  S.t+=dt;
+  TB.forEach(tb=>{if(tb.next&&S.t>=tb.next.due)doAct(tb);
+    const l=lvl(tb);
+    if(l==='bad'&&!tb.flag&&slaOf(tb)){tb.flag=true;const w=byId(tb.waiter);alertAdd('bad',`Стол ${tb.id}: «${STN_NAME[tb.st]}» уже ${mmss(S.t-tb.since)} при норме ${mmss(slaOf(tb))} · ${tb.st==='cooking'?'кухня':w.name}`,'t'+tb.id+tb.since,tb.st==='cooking'?['manager','chef']:['manager','admin','waiter'],tb.waiter)}});
+  S.tickets.forEach(tk=>{if(!tk.done){if(S.t>=tk.due)finishTicket(tk,'auto');else if(!tk.flag&&S.t-tk.t0>tk.norm){tk.flag=true;alertAdd('bad',`Тикет #${tk.id} (стол ${tk.tb}, ${STN[tk.st]}) просрочен — ${byId(tk.cook).name}`,'k'+tk.id,['chef',tk.cook==='b1'?'bar':'cook'],tk.cook)}}});
+  S.dish.dirty=Math.max(0,S.dish.dirty-dt*.18);S.dish.clean=clamp(S.dish.clean+dt*.18-(S.dish.dirty>60?dt*.1:0),0,260);
+  if(S.dish.dirty>70)alertAdd('warn','Мойка: очередь грязной посуды выросла — кухня может остаться без тарелок','dish'+Math.floor(S.t/1200),['dish'])}
+
+/* ============ 3D ============ */
+const cv=$('#cv'),stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x07110c);scene.fog=new THREE.Fog(0x07110c,38,80);
+const camera=new THREE.PerspectiveCamera(42,1,.1,200);
+scene.add(new THREE.AmbientLight(0xffffff,.62));scene.add(new THREE.HemisphereLight(0xd6ecff,0x1f2b20,.5));
+const sun=new THREE.DirectionalLight(0xfff1dc,.85);sun.position.set(-10,24,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:60});sun.shadow.bias=-.0004;scene.add(sun);
+const warm=new THREE.PointLight(0xffc27a,.55,22);warm.position.set(-5,4,-1);scene.add(warm);
+const vio=new THREE.PointLight(0xb48cff,.5,10);vio.position.set(6.2,2.6,3.5);scene.add(vio);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:.05},o));
+let TG=scene;
+function box(x,z,w,d,h,c,y0=0,o={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.mat||M(c,Object.fromEntries(Object.entries(o).filter(([k])=>k!=='noShadow'))));m.position.set(x,y0+h/2,z);m.castShadow=!o.noShadow;m.receiveShadow=true;TG.add(m);return m}
+function cyl(x,z,r,h,c,y0=0,o={},seg=20){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),M(c,o));m.position.set(x,y0+h/2,z);m.castShadow=true;m.receiveShadow=true;TG.add(m);return m}
+function slab(x0,z0,x1,z1,c){const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M(c,{roughness:.9}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,.01,(z0+z1)/2);m.receiveShadow=true;scene.add(m);return m}
+function wall(x0,z0,x1,z1,h,op=1,t=.18){const hz=Math.abs(x1-x0)>=Math.abs(z1-z0);const w=hz?Math.abs(x1-x0):t,d=hz?t:Math.abs(z1-z0);
+  box((x0+x1)/2,(z0+z1)/2,w,d,h,0xcfd9d2,0,{transparent:op<1,opacity:op,roughness:.6,noShadow:op<1})}
+box(0,0,25,17,.4,0x0d1a12,-.4,{noShadow:true});
+const hallFloor=slab(-12,-8,3.9,4,0x4b3a2b);slab(-12,4,3.9,8,0x3f3a34);slab(3.9,-8,12,.5,0x8e9c97);slab(3.9,.5,8.2,8,0x372c3d);slab(8.2,.5,12,4,0x6a8a96);slab(8.2,4,12,8,0x4a4538);
+for(let i=-11;i<4;i+=1.2)for(let j=0;j<1;j++){const l=new THREE.Mesh(new THREE.PlaneGeometry(.02,12),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18}));l.rotation.x=-Math.PI/2;l.position.set(i,.015,-2);scene.add(l)}
+wall(-12,-8,12,-8,3.1,.35);wall(-12,-8,-12,8,3.1,.35);
+wall(-12,8,-4.5,8,.9);wall(-2.5,8,12,8,.9);wall(12,-8,12,8,.9);
+wall(3.9,-8,3.9,-5,.9);wall(3.9,-1,3.9,.5,.9);wall(3.9,.5,5.2,.5,.9);wall(6.8,.5,12,.5,.9);wall(8.2,.5,8.2,4,.9);wall(8.2,4,12,4,.9);wall(8.2,4,8.2,8,.9);
+const door=new THREE.Mesh(new THREE.PlaneGeometry(2,.05),new THREE.MeshBasicMaterial({color:0x5fdc8f}));door.rotation.x=-Math.PI/2;door.position.set(-3.5,.03,7.9);scene.add(door);
+/* кухня */
+box(4.55,-3,.7,4,1.0,0xaeb8b4,0,{metalness:.6,roughness:.35});
+for(let z=-4.6;z<-1.2;z+=.8){const p=cyl(4.55,z,.2,.03,0xf4f4f4,1.0);}
+for(let x=6.2;x<11;x+=1.1){box(x,-7.3,1,.9,.95,0x3b4240);const b=cyl(x,-7.3,.22,.04,0xff8a2a,.95,{emissive:0xff6a10,emissiveIntensity:.8})}
+box(8.6,-3.6,3.2,1.1,.95,0xaeb8b4,0,{metalness:.6,roughness:.35});
+box(7.2,-.2,2.4,.8,.95,0xb7d6e6,0,{metalness:.4});
+box(11.5,-3,.9,4,1.8,0xb8c8d0,0,{metalness:.5});
+/* бар */
+box(6.2,3.3,3.8,.8,1.1,0x4a3321,0,{roughness:.5});box(6.2,3.3,3.9,.9,.06,0x1d1410,1.1);
+box(6.2,.9,3.8,.5,2,0x2e2230);
+[0xff6b81,0x5ec8ff,0xffd166,0x5fdc8f,0xb48cff].forEach((c,i)=>{for(let k=0;k<3;k++)cyl(4.6+i*.8,.9+.05*k,.07,.34,c,1.2+k*.3,{emissive:c,emissiveIntensity:.25})});
+for(let i=0;i<4;i++){cyl(4.8+i*1.0,4.3,.2,.06,0x333,.62);cyl(4.8+i*1.0,4.3,.04,.6,0x888)}
+/* мойка */
+box(10.4,3.4,2.6,.8,.95,0xaab6ba,0,{metalness:.6});box(10.2,1.8,1.4,.9,1.1,0x7e8b90,0,{metalness:.6});
+for(let i=0;i<4;i++)cyl(11.4,2.2+i*.25,.2,.12,0xf4f4f4,.2+ i*.12);
+/* склад и офис */
+for(let i=0;i<5;i++)box(4.6+i*.75,7.3,.6,.6,.6+(i%3)*.4,0x8a6b45);
+box(10.6,6.8,1.8,.9,.75,0x5b4b36);box(10.6,6.4,.5,.04,.4,0x0a0f0c,.8,{emissive:0x5ec8ff,emissiveIntensity:.5});
+/* вход */
+box(-9,7.1,2.4,.7,1.0,0x6b4a2b);box(-9,6.8,.5,.04,.4,0x0a0f0c,1.0,{emissive:0xffd166,emissiveIntensity:.6});
+box(-11,5.3,1,2.2,.45,0x56455c);box(-11.6,5.3,.3,2.2,.9,0x56455c);
+/* люди */
+function person(color,sit=false,sc=1){const g=new THREE.Group();const bm=M(color,{roughness:.6});
+  if(!sit){const l=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.55,10),M(0x222a26));l.position.y=.28;g.add(l)}
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.65,12),bm);t.position.y=sit?.45+.1:.88;g.add(t);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.15,14,12),M(0xf1c9a5));h.position.y=sit?.45+.58:1.32;g.add(h);
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true}});g.scale.setScalar(sc);g.userData.body=t;g.userData.mat=bm;return g}
+/* столы */
+const tview=TB.map(tb=>{
+  const g=new THREE.Group();g.position.set(tb.x,0,tb.z);scene.add(g);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.06,24),M(0xd8c3a0,{roughness:.5}));top.position.y=.76;top.castShadow=top.receiveShadow=true;g.add(top);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.74,10),M(0x2a2a2a));leg.position.y=.37;g.add(leg);
+  const gs=[],chairs=[];
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,cx=Math.cos(a)*.85,cz=Math.sin(a)*.85;
+    const ch=new THREE.Mesh(new THREE.BoxGeometry(.4,.06,.4),M(0x3d5a48));ch.position.set(cx,.45,cz);ch.castShadow=true;g.add(ch);chairs.push(ch);
+    const gst=person(0x9ad3b0,true,.95);gst.position.set(cx*.92,0,cz*.92);gst.rotation.y=Math.atan2(-cx,-cz);gst.visible=false;g.add(gst);gs.push(gst)}
+  const plates=new THREE.Group();for(let k=0;k<3;k++){const a=k*2.1,p=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.02,14),M(0xf5f5f5));p.position.set(Math.cos(a)*.3,.81,Math.sin(a)*.3);const f=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.04,10),M(0xe0792a));f.position.set(p.position.x,.84,p.position.z);plates.add(p,f);p.userData.food=f}
+  plates.visible=false;g.add(plates);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.15,1.3,40),new THREE.MeshBasicMaterial({color:0x2a3a31,transparent:true,opacity:.9,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;g.add(ring);
+  return {g,gs,plates,ring,top,chairs}});
+/* камеры */
+const camObjs=CAMS.map(c=>{const g=new THREE.Group();g.position.set(...c.p);const b=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,.3),M(0x111,{emissive:0x5ec8ff,emissiveIntensity:.6}));g.add(b);
+  const d=new THREE.Vector3(...c.l).sub(new THREE.Vector3(...c.p)),len=d.length();const cg=new THREE.ConeGeometry(len*.42,len,24,1,true);cg.translate(0,-len/2,0);cg.rotateX(-Math.PI/2);
+  const cone=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0x5ec8ff,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));cone.lookAt(new THREE.Vector3(...c.l).sub(new THREE.Vector3(...c.p)));
+  g.add(cone);g.userData.cone=cone;scene.add(g);g.visible=true;cone.visible=false;
+  const pc=new THREE.PerspectiveCamera(68,1.6,.1,60);pc.position.set(...c.p);pc.lookAt(...c.l);return {g,cone,pc}});
+/* персонал */
+const AIS=[-3.85,-.55,2.75];
+const nearA=z=>AIS.reduce((a,b)=>Math.abs(b-z)<Math.abs(a-z)?b:a);
+class Actor{constructor(s){this.s=s;this.m=person(parseInt(ROLEC[s.role].slice(1),16));scene.add(this.m);this.p=new THREE.Vector3(s.home[0],0,s.home[1]);this.path=[];this.q=[];this.hold=0;this.yaw=0;this.ph=Math.random()*6;this.m.position.copy(this.p)}
+ seg(list){list.forEach(x=>this.q.push(x));while(this.q.length>6)this.q.shift()}
+ route(to){const c=this.p,inH=x=>x<1.2;const pts=[];
+  if(inH(to[0])){if(inH(c.x))pts.push([1.4,c.z]);else pts.push([1.4,nearA(c.z)]);pts.push([1.4,to[1]]);pts.push(to)}
+  else{if(inH(c.x))pts.push([1.4,nearA(c.z)]);pts.push(to)}return pts}
+ update(dt,time){
+  if(!this.path.length&&this.hold<=0&&this.q.length){const s=this.q.shift();this.path=this.route(s.to).map(a=>new THREE.Vector3(a[0],0,a[1]));this.holdAfter=s.hold||0}
+  let mv=false;
+  if(this.path.length){const t=this.path[0],d=t.clone().sub(this.p),l=d.length(),st=1.7*dt;mv=true;
+    if(l<=st){this.p.copy(t);this.path.shift();if(!this.path.length)this.hold=this.holdAfter}else{this.p.add(d.multiplyScalar(st/l));const ty=Math.atan2(d.x,d.z);let dy=ty-this.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));this.yaw+=dy*Math.min(1,dt*9)}}
+  else if(this.hold>0){this.hold-=dt;if(this.hold<=0&&!this.q.length&&this.s.role==='waiter')this.seg([{to:this.s.home}])}
+  this.m.position.set(this.p.x,mv?Math.abs(Math.sin(time*9+this.ph))*.05:0,this.p.z);this.m.rotation.y=this.yaw}}
+const actors={};STAFF.forEach(s=>{actors[s.id]=new Actor(s)});
+function visit(w,tb,viaPass){const a=actors[w.id];const s=[];if(viaPass)s.push({to:[3.4,-3],hold:1});s.push({to:[tb.x,tb.z+1.65],hold:2.6});a.seg(s);a.seg([{to:w.home}])}
+setInterval(()=>{if(S.paused)return;const m=actors.m1;if(!m.q.length&&!m.path.length)m.seg([{to:[PK([-9,-5,-1,1.4]),PK(AIS)],hold:4}])},7000);
+actors.a1.m.rotation.y=Math.PI;actors.b1.yaw=Math.PI;actors.b1.m.rotation.y=Math.PI;actors.d1.yaw=Math.PI/2;actors.c1.yaw=-Math.PI;actors.c2.yaw=-Math.PI;actors.c3.yaw=Math.PI/2;actors.chef.yaw=-Math.PI/2;
+
+/* ============ интерьер филиалов (по фото 2ГИС) ============ */
+const THEMES=[
+ {floor:0x23232b,chair:0x1d2a4a,top:0x3a2a20,warm:0xffb35a},   /* Лаундж: тёмный лаундж, гирлянды, синие диваны */
+ {floor:0xb9a98f,chair:0x8c8f93,top:0x16161a,warm:0xffd9b0}];  /* Зал: светлый паркет, чёрные столы, серый бархат, терракота */
+let themeGroup=null;
+function buildTheme(i){
+  if(themeGroup)scene.remove(themeGroup);themeGroup=new THREE.Group();scene.add(themeGroup);TG=themeGroup;
+  const t=THEMES[i];hallFloor.material.color.setHex(t.floor);warm.color.setHex(t.warm);
+  tview.forEach(v=>{v.top.material.color.setHex(t.top);v.chairs.forEach(c=>c.material.color.setHex(t.chair))});
+  const glow=(c,k=1)=>({emissive:c,emissiveIntensity:k});
+  if(i===1){ /* Зал */
+    box(-6.5,-7.88,7,.25,2.3,0x2a1a12);                                        /* винный стеллаж */
+    for(let r=0;r<4;r++)for(let k=0;k<14;k++)cyl(-9.6+k*.46,-7.72,.05,.3,k%3?0x4a1020:0x1f3a22,.35+r*.5);
+    box(-6.5,-7.3,5.2,.7,1.05,0x15110e);                                       /* стойка */
+    box(-6.5,-7.3,5.3,.8,.12,0x3fb6d6,1.05,Object.assign({transparent:true,opacity:.55},glow(0x1a8fb0,.9)));  /* аквариумная столешница */
+    for(let k=0;k<4;k++){cyl(-8.6+k*1.4,-7.3,.015,1.2,0x111111,1.9);box(-8.6+k*1.4,-7.3,.5,.5,.06,0x111111,1.85,glow(0xffd9a0,.9))}
+    box(-11.88,-2,.2,6.5,2.5,0x141414);                                        /* акустические панели */
+    box(-11.76,-2,.06,2.4,1.6,0xc4672f,.7,glow(0x3a1a08,.6));                  /* терракотовое панно */
+    box(-11.75,-2.2,.5,9.5,.5,0x9a9da1);box(-11.95,-2.2,.12,9.5,1,0x9a9da1);  /* серый бархатный диван */
+  }else{ /* Лаундж */
+    box(-6.5,-7.45,9,1.1,.45,0x101018);                                         /* сцена */
+    box(-6.5,-7.95,6.5,.08,2.4,0x0a0a10,.55,glow(0xd01a2a,.9));               /* LED-экран */
+    const red=new THREE.PointLight(0xff2a3a,.9,13);red.position.set(-6.5,2.6,-6);themeGroup.add(red);
+    for(let z=-7.2;z<3.6;z+=.34)cyl(-11.86,z,.012,3,0xffe2a0,0,glow(0xffd070,1.3),6);  /* шторы из гирлянд */
+    for(let x=-11;x<3;x+=.5)cyl(x,3.95,.01,2.6,0xffe2a0,0,glow(0xffd070,.9),6);
+    box(-11.7,-2.2,.55,9.5,.5,0x1d2a4a);box(-11.95,-2.2,.14,9.5,1.05,0x16203a);  /* синий диван */
+    TB.forEach(tb=>{cyl(tb.x,tb.z,.012,1,0x222,2.1);const l=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),M(0xf2b45a,glow(0xf2a24a,1.1)));l.position.set(tb.x,2.0,tb.z);themeGroup.add(l)});  /* ротанговые лампы */
+  }
+  TG=scene}
+buildTheme(0);
+
+/* ============ камера (орбита) ============ */
+const V={az:.55,pol:.92,r:27,t:new THREE.Vector3(0,0,0)};let tween=null;
+function setCam(){const sp=Math.sin(V.pol);camera.position.set(V.t.x+V.r*sp*Math.sin(V.az),V.t.y+V.r*Math.cos(V.pol),V.t.z+V.r*sp*Math.cos(V.az));camera.lookAt(V.t)}
+function flyTo(o,ms=1400){tween={f:{az:V.az,pol:V.pol,r:V.r,t:V.t.clone()},o:Object.assign({az:V.az,pol:V.pol,r:V.r,t:V.t.clone()},o,{t:o.t?new THREE.Vector3(...o.t):V.t.clone()}),s:performance.now(),ms}}
+const HOME={az:.55,pol:.92,r:27,t:[0,0,0]};
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};tween=null;S.orbit=false;$('#bOrbit').classList.remove('on');cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;V.az-=(e.clientX-drag.x)*.006;V.pol=clamp(V.pol-(e.clientY-drag.y)*.005,.15,1.35);drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();V.r=clamp(V.r*(1+e.deltaY*.0012),6,42);tween=null},{passive:false});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+
+/* ============ метки ============ */
+const LB=$('#labels');
+const ZONES=[{n:'Зал',s:'12 столов',p:[-6,2.2,-7.2],f:{t:[-5,0,-2],r:15,az:.3,pol:.9}},{n:'Кухня',s:'шеф · повара',p:[8,2.6,-6],f:{t:[8,0,-3.5],r:12,az:.5,pol:.85}},
+ {n:'Бар',s:'бармен',p:[6.2,2.2,1.2],f:{t:[6.2,0,3],r:10,az:.4,pol:.9}},{n:'Мойка',s:'посудомойка',p:[10.4,2.2,1.4],f:{t:[10.3,0,2.8],r:9,az:.6,pol:.9}},
+ {n:'Вход · админ',s:'встреча гостей',p:[-8,2,5.2],f:{t:[-7,0,6],r:11,az:.2,pol:.95}},{n:'Кабинет',s:'управляющий',p:[10.6,2.2,5.2],f:{t:[10.5,0,6.5],r:9,az:.5,pol:.9}}];
+const zEls=ZONES.map(z=>{const d=document.createElement('div');d.className='lb zn';d.innerHTML=`${z.n}<small>${z.s}</small>`;d.onclick=()=>flyTo(z.f);LB.appendChild(d);return d});
+const tEls=TB.map(tb=>{const d=document.createElement('div');d.className='lb tbl';d.onclick=()=>selTable(tb.id);LB.appendChild(d);return d});
+const sEls=STAFF.map(s=>{const d=document.createElement('div');d.className='lb stf';d.textContent=s.name;d.style.borderColor=ROLEC[s.role];LB.appendChild(d);return d});
+const cEls=CAMS.map(c=>{const d=document.createElement('div');d.className='lb cam';d.textContent='CAM-'+c.id;d.style.display='none';d.onclick=()=>pickCam(c.id);LB.appendChild(d);return d});
+const _v=new THREE.Vector3();
+function place(el,x,y,z,show){_v.set(x,y,z).project(camera);const ok=show&&_v.z<1;el.style.visibility=ok?'visible':'hidden';if(ok)el.style.transform=`translate(-50%,-50%) translate(${(_v.x*.5+.5)*stage.clientWidth}px,${(-_v.y*.5+.5)*stage.clientHeight}px)`}
+function updLabels(){
+  const W=V.r>14;
+  ZONES.forEach((z,i)=>place(zEls[i],...z.p,W));
+  TB.forEach((tb,i)=>place(tEls[i],tb.x,1.5,tb.z,S.layers.tables));
+  STAFF.forEach((s,i)=>{const a=actors[s.id];place(sEls[i],a.p.x,1.75,a.p.z,S.layers.staff)});
+  CAMS.forEach((c,i)=>place(cEls[i],c.p[0],c.p[1]+.3,c.p[2],S.layers.cams))}
+function updLabelText(){TB.forEach((tb,i)=>{const e=tEls[i],l=lvl(tb);const sla=slaOf(tb);const tm=tb.st==='free'?'—':mmss(S.t-tb.since);
+  e.className='lb tbl '+l+(S.sel===tb.id?' sel':'');e.innerHTML=`<b>${tb.id}</b>${tm}`})}
+
+/* ============ 3D-состояния ============ */
+const COL={ok:0x5fdc8f,warn:0xf0a640,bad:0xff6b5e,eat:0x3aa6a0,free:0x2a3a31};
+function sync3d(time){
+  TB.forEach((tb,i)=>{const v=tview[i],l=lvl(tb);v.ring.material.color.setHex(COL[l]);
+    const pulse=l==='bad'?1+Math.sin(time*6)*.06:1;v.ring.scale.setScalar(pulse);v.ring.material.opacity=tb.st==='free'?.25:.9;
+    const occ=tb.guests>0&&tb.st!=='free';v.gs.forEach((g,k)=>{g.visible=occ&&k<tb.guests;const c=tb.mine?skinC(G.skin):[0x9ad3b0,0xd1a3ff,0xffb98a,0x8fc8ff][(tb.id+k)%4];g.userData.mat.color.setHex(typeof c==='string'?parseInt(c.slice(1),16):c);g.userData.mat.emissive.setHex(tb.mine&&G.skin==='neon'?0x1a6a8a:0);if(tb.mine&&G.skin==='gold'){g.userData.mat.emissive.setHex(0x6a5010)}});
+    v.plates.visible=['eating','bill','dirty'].includes(tb.st);v.plates.children.forEach(c=>{if(c.userData.food)c.visible=tb.st!=='dirty'})})}
+
+/* ============ роли и панель ============ */
+const panel=$('#panel');let lastHtml='';
+const ROLES=[
+ ['owner','Собственник','Выручка, рейтинг персонала, интеграции, отчёты','Управление','#ffc94d'],
+ ['manager','Управляющий','Смена целиком: просрочки, рекомендации, люди','Управление','#ff6fb5'],
+ ['admin','Администратор','Рассадка гостей, очередь, брони, состояние столов','Управление','#ffd166'],
+ ['chef','Шеф-повар','Очередь кухни, просрочки, нагрузка поваров','Кухня и бар','#ff8f5e'],
+ ['cook','Повар','Мои тикеты на горячем цеху (Серик)','Кухня и бар','#f0a640'],
+ ['bar','Бармен','Очередь напитков бара (Данияр)','Кухня и бар','#b48cff'],
+ ['dish','Мойщица посуды','Очередь посуды, запуск машины (Гульназ)','Кухня и бар','#5ec8ff'],
+ ['waiter','Официант','Мои столы 1–4, таймеры, рейтинг (Айдар)','Зал','#5fdc8f'],
+ ['guest','Гость','Приложение гостя: отзыв, баллы, скины','Гость','#9ad3b0']];
+function roleCount(r){switch(r){case'manager':return TB.filter(t=>lvl(t)==='bad').length+S.tickets.filter(t=>!t.done&&t.flag).length;case'owner':return S.alerts.filter(a=>S.t-a.t<900).length;case'admin':return TB.filter(t=>t.st==='free').length;case'chef':return S.tickets.filter(t=>!t.done).length;case'cook':return S.tickets.filter(t=>!t.done&&t.cook==='c1').length;case'bar':return S.tickets.filter(t=>!t.done&&t.st==='bar').length;case'waiter':return TB.filter(t=>t.waiter==='w1'&&t.next&&ACTW.includes(t.next.a)).length;case'dish':return Math.round(S.dish.dirty);default:return 0}}
+function openModal(){
+  let h='<div class="in"><div class="sub" style="margin:0;color:var(--ac);font-weight:800;letter-spacing:.7px">РЕСТОРАН · ДВА ФИЛИАЛА</div><h1>Кто вы сегодня?</h1><p class="sub">Это живая модель ресторана: гости садятся, заказы идут на кухню, таймеры тикают сами. Выберите роль — увидите только свои задачи, а нажимая кнопки, влияете на происходящее.</p><div class="gr" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><div class="card" style="margin:0"><h4>1 · Выберите роль</h4><span class="sub" style="margin:0">Владелец увидит итоги и рейтинги, официант — свои столы, повар — свою очередь.</span></div><div class="card" style="margin:0"><h4>2 · Смотрите на цвета</h4><span class="sub" style="margin:0"><b style="color:var(--ac)">Зелёный</b> — в норме, <b style="color:var(--warn)">жёлтый</b> — скоро опоздаем, <b style="color:var(--bad)">красный</b> — норма времени нарушена.</span></div><div class="card" style="margin:0"><h4>3 · Нажимайте</h4><span class="sub" style="margin:0">Стол на карте — подробности. «Подошёл», «Готово» — вы действуете за сотрудника.</span></div></div><button class="btn" data-tour="1" style="margin-bottom:14px;padding:11px 18px">▶ Посмотреть путь гостя за 2 минуты</button>';
+  let g='';ROLES.forEach(r=>{if(r[3]!==g){if(g)h+='</div>';g=r[3];h+=`<div class="gl">${g}</div><div class="gr">`}
+    const c=roleCount(r[0]);h+=`<button class="rc" data-role="${r[0]}"><div class="ic" style="background:${r[4]}">${r[1][0]}</div>${c?`<span class="pill ${r[0]==='manager'&&c?'bad':'warn'} cnt">${c}</span>`:''}<b>${r[1]}</b><span>${r[2]}</span></button>`});
+  h+='</div><div class="note"><b>Как это работает.</b> Данные из кассы (iiko или R-Keeper) дают состав заказа и время выдачи, камеры — подход к столу, уборку и ожидание. Гости не идентифицируются: система считает время и зоны обслуживания и оценивает <u>персонал</u>, а не посетителей.</div></div>';
+  const m=$('#modal');m.innerHTML=h;m.style.display='block'}
+$('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(b)setRole(b.dataset.role);if(e.target.closest('[data-tour]')){setRole('owner');$('#bTour').click()}if(e.target.closest('[data-closem]'))$('#modal').style.display='none'});
+const INTRO={owner:'Итоги смены в деньгах и оценках. Ничего срочного здесь нет: срочное видит управляющий.',manager:'Сверху — что требует решения сейчас. Ниже — как работает смена.',admin:'Кого посадить и где свободные столы.',chef:'Заказы кухни и бара. Самые горящие — сверху.',cook:'Только ваши заказы по порядку. Нажмите «Готово», когда блюдо отдано.',bar:'Только напитки для гостей. Нажмите «Готово», когда напиток отдан.',dish:'Посуда: сколько грязной и чистой. Запустите машину, когда копится очередь.',waiter:'Ваши столы. Сверху — те, где гости ждут дольше всего.',guest:'Так видит ресторан сам гость: статус заказа, отзыв, баллы и скины.'};
+$('#helpBtn').onclick=()=>{const m=$('#modal');m.innerHTML=`<div class="in"><h1>Как читать экран</h1><div class="card"><h4>Сцена слева</h4><p class="sub" style="margin:0">Это зал ресторана. Над столом — номер и время в текущем состоянии (ждёт, готовится, ест). Нажмите на стол, чтобы увидеть детали. Крутите сцену мышью, колесо — приближение.</p></div><div class="card"><h4>Цвета</h4><p class="sub" style="margin:0"><b style="color:var(--ac)">Зелёный</b> — укладываемся в норму. <b style="color:var(--warn)">Жёлтый</b> — осталась четверть времени. <b style="color:var(--bad)">Красный</b> — норма нарушена, гость ждёт.</p></div><div class="card"><h4>Панель справа</h4><p class="sub" style="margin:0">Свои задачи выбранной роли. Нажимая «Подошёл» или «Готово», вы действуете за сотрудника — и это отражается в рейтинге.</p></div><div class="card"><h4>Время и камеры</h4><p class="sub" style="margin:0">Кнопки скорости ускоряют время. «Камеры» показывает, что видит видеоаналитика: только время и зоны, лица гостей не распознаются. Данные кассы (iiko, R-Keeper) и камер здесь условные.</p></div><button class="btn" data-closem="1">Понятно</button> <button class="btn g2" id="toRoles">Сменить роль</button></div>`;m.style.display='block';$('#toRoles').onclick=openModal};
+function setRole(r){S.role=r;S.sel=null;const showT=['owner','manager','admin','waiter','guest'].includes(r);S.layers.tables=showT;$('#bTables').classList.toggle('on',showT);$('#modal').style.display='none';$('#roleName').textContent=ROLES.find(x=>x[0]===r)[1];lastHtml='';renderPanel(true);
+  const fl={guest:{t:[-5,0,-2],r:14,az:.3},chef:ZONES[1].f,cook:ZONES[1].f,bar:ZONES[2].f,dish:ZONES[3].f,admin:ZONES[4].f,waiter:{t:[-5,0,-2],r:15,az:.35}};if(fl[r])flyTo(fl[r]);else flyTo(HOME)}
+$('#roleChip').onclick=openModal;
+
+const kp=(l,v,s='',c='')=>`<div class="k ${c}"><small>${l}</small><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
+const tmr=(since,sla,extra='')=>`<span class="tm ${extra}" data-since="${since}" data-sla="${sla}"></span>`;
+const pbar=(since,sla)=>`<div class="pb"><i data-since="${since}" data-sla="${sla}" style="width:0"></i></div>`;
+const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+const avgStars=()=>{const a=S.reviews.map(r=>r.stars);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0};
+function slaPct(){let n=0,o=0;Object.values(S.stage).forEach(g=>{n+=g.n;o+=g.ok});return Math.round(100*o/n)}
+function feedHtml(src,n=6){const f=S.feed.filter(x=>!src||x.src===src).slice(0,n);if(!f.length)return '<div class="sub">Событий пока нет…</div>';
+  return '<div class="feed">'+f.map(x=>`<div class="f"><span class="s ${x.src==='cam'?'cam':'pos'}">${x.src==='cam'?'CAM-'+x.cam:x.src==='pos'?POSN():x.src}</span><span style="flex:1">${esc(x.txt)}</span><span class="tt">${hm(x.t)}</span></div>`).join('')+'</div>'}
+function alertsHtml(n=4){const a=S.alerts.slice(0,n);return a.length?a.map(x=>`<div class="task ${x.level==='bad'?'bad':''}"><div class="t1"><span>${x.level==='bad'?'Просрочка':'Внимание'}</span><span>${hm(x.t)}</span></div><p style="color:var(--tx);margin-top:3px">${esc(x.txt)}</p></div>`).join(''):'<div class="sub">Нарушений нет.</div>'}
+function integrations(){return `<div class="card"><h4>Интеграции <small>демо-поток</small></h4>
+ <div class="chips" style="margin-top:0"><button data-pos="iiko" class="${S.pos==='iiko'?'on':''}">iiko</button><button data-pos="rk" class="${S.pos==='rk'?'on':''}">R-Keeper</button><button class="x" style="opacity:.55">Видеоаналитика</button></div>
+ <div class="row"><div class="g"><b>${POSN()}</b><small>заказы, позиции, закрытие чека, смены сотрудников</small></div><span class="pill ok">поток идёт</span></div>
+ <div class="row"><div class="g"><b>Камеры (6)</b><small>подход к столу, посадка, уборка, ожидание — только события</small></div><span class="pill blue">условно</span></div>
+ <div class="note" style="margin:8px 0 0">Здесь данные условные. Для боевого подключения нужны API-доступы кассы и камер — методы и поля подтверждаем с вендором при пилоте.</div></div>`}
+function staffRow(s,extra=''){const sc=score(s);return `<div class="row"><div class="g"><b>${s.name}</b><small>${ROLEN[s.role]} · в срок ${onTime(s)}%${s.role==='waiter'?` · «спасибо» ${s.m.thanks}`:''}</small><div class="pb"><i class="${sc<3.8?'bad':sc<4.3?'warn':''}" style="width:${sc*20}%"></i></div></div><span class="v" style="font-size:16px;color:${sc<3.8?'var(--bad)':sc<4.3?'var(--warn)':'var(--ac)'}">${sc.toFixed(1)}</span></div>`}
+function stageRows(){return Object.entries(S.stage).map(([k,g])=>{const p=Math.round(100*g.ok/g.n),avg=g.sum/g.n;return `<div class="row"><div class="g"><b>${STAGES[k][0]}</b><small>среднее ${mmss(avg)} · норма ${typeof STAGES[k][1]==='number'?mmss(STAGES[k][1]):STAGES[k][1]}</small><div class="pb"><i class="${p<75?'bad':p<88?'warn':''}" style="width:${p}%"></i></div></div><span class="v">${p}%</span></div>`}).join('')}
+function reviewsHtml(n=3,w){const r=S.reviews.filter(x=>!w||x.waiter===w).slice(0,n);return r.length?r.map(x=>`<div class="rev"><span class="stars">${stars(x.stars)}</span> <small>стол ${x.tb} · ${byId(x.waiter).name} · ${hm(x.t)}</small><div>${esc(x.text)}</div></div>`).join(''):'<div class="sub">Отзывов пока нет.</div>'}
+function recFor(tb){const w=byId(tb.waiter);const free=STAFF.filter(s=>s.role==='waiter'&&s.id!==w.id).sort((a,b)=>wload(a)-wload(b))[0];
+  switch(tb.st){case'seated':return `Гости без подхода. ${w.name} занят(а) (${wload(w)} стол.) — отправьте ${free.name}: у него(неё) ${wload(free)}.`;
+   case'menu':return `Заказ не принят — подойдите повторно, предложите бар.`;case'ready':return `Блюда стынут на раздаче — отправьте раннера (${free.name}).`;
+   case'bill':return `Гости ждут счёт — закрывает ${w.name}, при необходимости передайте администратору.`;case'dirty':return `Стол не убран — гости на входе ждут. Поручите уборку ${free.name}.`;
+   case'cooking':{const t=tb.tickets.filter(x=>!x.done).sort((a,b)=>b.norm-a.norm)[0];return t?`Задерживает ${STN[t.st].toLowerCase()} (${byId(t.cook).name}). Шеф: ускорить тикет или передать на другого повара.`:'';}}return ''}
+
+function tableCard(id){const tb=tbById(id),w=byId(tb.waiter),l=lvl(tb),sla=slaOf(tb);
+  let h=`<div class="card" style="border-color:var(--ac)"><h4>Стол ${tb.id} <small><button class="sm" data-close>закрыть</button></small></h4>
+  <div class="row" style="border:0"><div class="g"><b>${STN_NAME[tb.st]}</b><small>${tb.guests?tb.guests+' гостя · ':''}официант ${w.name} · камера CAM-${tb.cam}</small></div>${sla?tmr(tb.since,sla):`<span class="pill">${tb.st==='eating'?mmss(S.t-tb.since):'—'}</span>`}</div>${sla?pbar(tb.since,sla):''}`;
+  if(tb.tickets.length&&tb.st==='cooking')h+=tb.tickets.map(t=>`<div class="row"><div class="g"><b style="font-size:12.5px">${STN[t.st]} · ${byId(t.cook).name}</b><small>${t.items.join(', ')}</small></div>${t.done?'<span class="pill ok">готово</span>':tmr(t.t0,t.norm)}</div>`).join('');
+  if(['seated','menu','cooking','ready','bill','dirty'].includes(tb.st)&&l==='bad')h+=`<div class="note" style="margin:8px 0 0;border-color:var(--bad)">${recFor(tb)}</div>`;
+  h+=`<div style="margin-top:8px">`+(tb.log.slice(0,4).map(x=>`<div style="font-size:12px;color:var(--mu)"><span class="tm" style="font-size:11px">${hm(x.t)}</span> ${esc(x.txt)}</div>`).join('')||'<small style="color:var(--mu)">Событий нет</small>')+`</div></div>`;return h}
+
+const VIEW0={
+owner(){return `<h2>Собственник</h2><p class="sub">Ресторан · смена идёт с 12:00 · сейчас ${hm(S.t)}</p>
+ <div class="kp">${kp('Выручка смены',money(S.revenue),S.checks+' чеков')}${kp('Средний чек',money(S.revenue/S.checks),S.guestsServed+' гостей')}${kp('Оценка гостей',avgStars().toFixed(1)+' ★','по отзывам смены','ok')}${kp('Этапы в норме',slaPct()+'%','таймеры подхода, кухни, подачи',slaPct()<80?'warn':'ok')}</div>
+ ${(()=>{const w=Object.entries(S.stage).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n)[0];return `<div class="task bad"><div class="t1"><span>Слабое место смены</span><span>вывод системы</span></div><b>${STAGES[w[0]][0]}: в норме только ${Math.round(100*w[1].ok/w[1].n)}%</b><p>Среднее время ${mmss(w[1].sum/w[1].n)}. Откройте «Управляющего», чтобы увидеть, на каких столах и у кого именно.</p></div>`})()}
+ <div class="card"><h4>Два филиала <small>сравнение смены</small></h4>${[[BR[S.branch].n+' (открыт)',brSum()],[BR[1-S.branch].n,S.other]].map(([n,b])=>`<div class="row"><div class="g"><b>Ресторан · ${n}</b><small>${money(b.rev)} · ${b.checks} чеков · оценка ${b.rating.toFixed(1)} ★</small><div class="pb"><i class="${b.sla<75?'bad':b.sla<88?'warn':''}" style="width:${b.sla}%"></i></div></div><span class="v">${b.sla}%</span></div>`).join('')}<div class="note" style="margin:8px 0 0">Переключатель филиалов — в шапке. Данные условные.</div></div>
+ <div class="card"><h4>Этапы обслуживания <small>% в срок</small></h4>${stageRows()}</div>
+ <div class="card"><h4>Рейтинг персонала <small>скорость + оценки гостей</small></h4>${STAFF.filter(s=>['waiter','cook','bar'].includes(s.role)).sort((a,b)=>score(b)-score(a)).map(s=>staffRow(s)).join('')}</div>
+ <div class="card"><h4>Рейтинг гостей <small>визиты · благодарность · отзывы</small></h4>${[...GTOP,{n:G.name+' (вы в демо)',v:gScore()}].sort((a,b)=>b.v-a.v).map(g=>`<div class="row"><div class="g"><b>${g.n}</b><small>${gLevel(g.v)[0]}</small></div><span class="v">${g.v}</span></div>`).join('')}</div>
+ <div class="card"><h4>Последние отзывы</h4>${reviewsHtml(3)}</div>${integrations()}<div class="card"><h4>Лента событий</h4>${feedHtml(null,6)}</div>`},
+manager(){const bad=TB.filter(t=>lvl(t)==='bad'&&slaOf(t));const tk=S.tickets.filter(t=>!t.done&&S.t-t.t0>t.norm);
+ return `<h2>Управляющий</h2><p class="sub">Смена в реальном времени · просрочки и что с ними делать</p>
+ <div class="kp">${kp('Столов с просрочкой',bad.length,'из 12',bad.length>2?'bad':bad.length?'warn':'ok')}${kp('Тикетов просрочено',tk.length,'на кухне и баре',tk.length>1?'bad':tk.length?'warn':'ok')}${kp('Этапы в норме',slaPct()+'%','за смену')}${kp('Оценка гостей',avgStars().toFixed(1)+' ★','по отзывам')}</div>
+ ${bad.length?bad.map(tb=>`<div class="task bad"><div class="t1"><span>Стол ${tb.id} · ${STN_NAME[tb.st]}</span>${tmr(tb.since,slaOf(tb))}</div><b>${tb.st==='cooking'?'Кухня задерживает заказ':byId(tb.waiter).name+' · просрочка этапа'}</b><p>${recFor(tb)}</p><div class="act"><button class="btn g2" data-sel="${tb.id}">Показать на карте</button></div></div>`).join(''):'<div class="task ok"><div class="t1"><span>Всё в норме</span></div><b>Просрочек нет</b><p>Система следит за таймерами подхода, кухни, подачи, счёта и уборки.</p></div>'}
+ <div class="card"><h4>Смена <small>загрузка и рейтинг</small></h4>${STAFF.filter(s=>s.role==='waiter').map(s=>`<div class="row"><div class="g"><b>${s.name}</b><small>столов в работе: ${wload(s)} · в срок ${onTime(s)}%</small></div><span class="v">${score(s).toFixed(1)}</span></div>`).join('')}${STAFF.filter(s=>s.role==='cook'||s.role==='bar').map(s=>`<div class="row"><div class="g"><b>${s.name}</b><small>${STN[s.st]} · открыто ${S.tickets.filter(t=>!t.done&&t.cook===s.id).length} · в срок ${onTime(s)}%</small></div><span class="v">${score(s).toFixed(1)}</span></div>`).join('')}</div>
+ <div class="card"><h4>События с камер <small>без идентификации гостей</small></h4>${feedHtml('cam',6)}</div>${integrations()}<div class="card"><h4>Отзывы</h4>${reviewsHtml(3)}</div>`},
+admin(){const free=TB.filter(t=>t.st==='free'&&t.next&&t.next.a==='arrive');
+ const Q=[['Нурбек + 3','ждёт 04 мин'],['Сауле + 1','бронь 19:30']];
+ return `<h2>Администратор</h2><p class="sub">Рассадка и состояние зала</p>
+ <div class="kp">${kp('Свободных столов',TB.filter(t=>t.st==='free').length,'из 12','ok')}${kp('Гостей в зале',TB.reduce((a,b)=>a+b.guests,0),'по камерам')}</div>
+ <div class="card"><h4>Очередь на входе <small>камера CAM-6</small></h4>${Q.map((q,i)=>`<div class="row"><div class="g"><b>${q[0]}</b><small>${q[1]}</small></div><button class="btn" data-seat="1" ${free.length?'':'disabled'}>Посадить</button></div>`).join('')}<div class="note" style="margin:8px 0 0">«Посадить» занимает ближайший свободный стол — официант увидит таймер подхода.</div></div>
+ <div class="card"><h4>Состояние столов</h4><div class="grid12">${TB.map(t=>`<div class="cell ${lvl(t)}" data-sel="${t.id}"><b>${t.id}</b>${t.st==='free'?'—':tmr(t.since,slaOf(t))}</div>`).join('')}</div></div>
+ <div class="card"><h4>Что требует внимания</h4>${alertsHtml(3)}</div><div class="card"><h4>Лента входа и зала</h4>${feedHtml('cam',5)}</div>`},
+chef(){const open=S.tickets.filter(t=>!t.done).sort((a,b)=>(b.norm-(S.t-b.t0))*-1+(a.norm-(S.t-a.t0)));const late=open.filter(t=>S.t-t.t0>t.norm).length;
+ return `<h2>Шеф-повар</h2><p class="sub">Очередь кухни и бара · от самых горящих</p>
+ <div class="kp">${kp('Открытых тикетов',open.length,'на кухне и баре')}${kp('Просрочено',late,'сверх нормы',late?'bad':'ok')}${kp('В срок за смену',Math.round(100*S.stage.cook.ok/S.stage.cook.n)+'%','приготовление')}${kp('Среднее время',mmss(S.stage.cook.sum/S.stage.cook.n),'на тикет')}</div>
+ ${open.slice(0,7).map(t=>tkCard(t,true)).join('')||'<div class="sub">Очередь пуста</div>'}
+ <div class="card"><h4>Нагрузка станций</h4>${STAFF.filter(s=>s.role==='cook'||s.role==='bar').map(s=>{const n=S.tickets.filter(t=>!t.done&&t.cook===s.id).length;return `<div class="row"><div class="g"><b>${s.name}</b><small>${STN[s.st]} · в срок ${onTime(s)}%</small><div class="pb"><i class="${n>3?'bad':n>2?'warn':''}" style="width:${Math.min(100,n*25)}%"></i></div></div><span class="v">${n}</span></div>`}).join('')}</div>`},
+cook(){const mine=S.tickets.filter(t=>!t.done&&t.cook==='c1').sort((a,b)=>a.t0-b.t0);const s=byId('c1');
+ return `<h2>Повар · Серик</h2><p class="sub">Горячий цех · ваши тикеты по порядку</p>
+ <div class="kp">${kp('Мой рейтинг',score(s).toFixed(1),'в срок '+onTime(s)+'%','ok')}${kp('В очереди',mine.length,'тикетов')}</div>
+ ${mine.map(t=>tkCard(t,false)).join('')||'<div class="task ok"><div class="t1"><span>Нет тикетов</span></div><b>Очередь пуста</b><p>Подготовьте заготовки и проверьте станцию.</p></div>'}`},
+bar(){const mine=S.tickets.filter(t=>!t.done&&t.st==='bar').sort((a,b)=>a.t0-b.t0);const s=byId('b1');
+ return `<h2>Бармен · Данияр</h2><p class="sub">Очередь напитков</p><div class="kp">${kp('Мой рейтинг',score(s).toFixed(1),'в срок '+onTime(s)+'%','ok')}${kp('В очереди',mine.length,'тикетов')}</div>
+ ${mine.map(t=>tkCard(t,false)).join('')||'<div class="task ok"><div class="t1"><span>Нет тикетов</span></div><b>Очередь пуста</b><p>Бар свободен.</p></div>'}`},
+dish(){const d=S.dish;return `<h2>Мойщица · Гульназ</h2><p class="sub">Чистая посуда нужна кухне и залу вовремя</p>
+ <div class="kp">${kp('Грязной посуды',Math.round(d.dirty),'ед. в очереди',d.dirty>70?'bad':d.dirty>50?'warn':'ok')}${kp('Чистой на раздаче',Math.round(d.clean),'ед.',d.clean<60?'warn':'ok')}</div>
+ <div class="task ${d.dirty>70?'bad':'blue'}"><div class="t1"><span>Мойка</span><span>${d.dirty>70?'перегруз':'в норме'}</span></div><b>Запустить машину</b><p>Загрузка 24 ед. за цикл. Стол убран → посуда приходит сюда: очередь влияет на скорость кухни.</p><div class="act"><button class="btn" data-wash="1">Запустить цикл</button></div></div>
+ <div class="card"><h4>Что видят камеры</h4>${feedHtml('cam',4)}</div>`},
+waiter(){const s=byId('w1');const mine=TB.filter(t=>t.waiter==='w1');
+ return `<h2>Официант · Айдар</h2><p class="sub">Столы 1–4 · действуйте до красной зоны</p>
+ <div class="kp">${kp('Мой рейтинг',score(s).toFixed(1),'скорость + оценки','ok')}${kp('В срок',onTime(s)+'%','по этапам')}${kp('«Спасибо» от гостей',s.m.thanks,'за смену')}${kp('Средняя оценка',(s.m.stars.reduce((a,b)=>a+b,0)/s.m.stars.length).toFixed(1)+' ★','гости')}</div>
+ ${mine.map(tb=>{const l=lvl(tb),a=tb.next&&ACTW.includes(tb.next.a)?tb.next.a:null;return `<div class="task ${l==='bad'?'bad':l==='ok'||l==='free'||l==='eat'?'ok':''}"><div class="t1"><span>Стол ${tb.id} · ${STN_NAME[tb.st]}</span>${slaOf(tb)?tmr(tb.since,slaOf(tb)):''}</div><b>${a?ACTL[a][1]:tb.st==='cooking'?'Заказ готовится на кухне':tb.st==='eating'?'Гости едят — подойдите через 5–7 минут':'Свободен'}</b>${slaOf(tb)?pbar(tb.since,slaOf(tb)):''}<div class="act">${a?`<button class="btn" data-act="${tb.id}">${ACTL[a][0]}</button>`:''}<button class="btn g2" data-sel="${tb.id}">На карте</button></div></div>`}).join('')}
+ <div class="card"><h4>Отзывы обо мне</h4>${reviewsHtml(3,'w1')}</div>`},
+guest(){return guestHtml()}};
+/* ---- окна ролей: только своё, сверху — что требует действия ---- */
+const urg=tb=>(S.t-tb.since)/(slaOf(tb)||1e9);
+const hdr=(t,s)=>`<h2>${t}</h2><p class="sub">${s}</p>`;
+const sec=(t,small,body)=>`<div class="card"><h4>${t}<small>${small||''}</small></h4>${body}</div>`;
+const OK=(t,p)=>`<div class="task ok"><div class="t1"><span>Сейчас</span></div><b>${t}</b><p>${p||''}</p></div>`;
+const k3=(...a)=>`<div class="kp k3">${a.join('')}</div>`;
+const brRows=()=>[[BR[S.branch].n+' · открыт',brSum()],[BR[1-S.branch].n,S.other]].map(([n,b])=>`<div class="row"><div class="g"><b>Ресторан · ${n}</b><small>${money(b.rev)} · ${b.checks} чеков · ${b.rating.toFixed(1)} ★</small><div class="pb"><i class="${b.sla<75?'bad':b.sla<88?'warn':''}" style="width:${b.sla}%"></i></div></div><span class="v">${b.sla}%</span></div>`).join('');
+const VIEW=Object.assign({},VIEW0,{
+owner(){const w=Object.entries(S.stage).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n)[0];
+ return hdr('Собственник',`Ресторан · ${BR[S.branch].n} · смена до ${hm(S.t)}`)
+ +k3(kp('Выручка',money(S.revenue),S.checks+' чеков'),kp('Средний чек',money(S.revenue/S.checks)),kp('Оценка гостей',avgStars().toFixed(1)+' ★','','ok'))
+ +`<div class="task bad"><div class="t1"><span>Главный вывод смены</span></div><b>${STAGES[w[0]][0]}: в срок только ${Math.round(100*w[1].ok/w[1].n)}%</b><p>Среднее ${mmss(w[1].sum/w[1].n)}. Кто и на каких столах — у управляющего.</p></div>`
+ +sec('Филиалы','сравнение смены',brRows())
+ +sec('Рейтинг персонала','скорость + оценки гостей',STAFF.filter(s=>['waiter','cook','bar'].includes(s.role)).sort((a,b)=>score(b)-score(a)).map(s=>staffRow(s)).join(''))
+ +sec('Этапы обслуживания','% в срок',stageRows())
+ +sec('Свежие отзывы','',reviewsHtml(2))+integrations()},
+manager(){const bad=TB.filter(t=>lvl(t)==='bad'&&slaOf(t)).sort((a,b)=>urg(b)-urg(a));const tk=S.tickets.filter(t=>!t.done&&S.t-t.t0>t.norm).length;
+ const act=bad.slice(0,4).map(tb=>`<div class="task bad"><div class="t1"><span>Стол ${tb.id} · ${STN_NAME[tb.st]}</span>${tmr(tb.since,slaOf(tb))}</div><b>${tb.st==='cooking'?'Кухня задерживает заказ':byId(tb.waiter).name+': просрочка этапа'}</b><p>${recFor(tb)}</p><div class="act"><button class="btn g2" data-sel="${tb.id}">Показать на карте</button></div></div>`);
+ return hdr('Управляющий','Что требует вашего решения прямо сейчас')
+ +(act.length?act.join(''):OK('Просрочек нет','Система следит за подходом, кухней, подачей, счётом и уборкой.'))
+ +k3(kp('Столов с просрочкой',bad.length,'',bad.length>2?'bad':bad.length?'warn':'ok'),kp('Заказов кухни просрочено',tk,'',tk>1?'bad':tk?'warn':'ok'),kp('Этапы в срок',slaPct()+'%'))
+ +sec('Смена','загрузка · рейтинг',STAFF.filter(s=>s.role==='waiter').map(s=>`<div class="row"><div class="g"><b>${s.name}</b><small>столов в работе: ${wload(s)} · в срок ${onTime(s)}%</small></div><span class="v">${score(s).toFixed(1)}</span></div>`).join('')+STAFF.filter(s=>s.role==='cook'||s.role==='bar').map(s=>`<div class="row"><div class="g"><b>${s.name}</b><small>${STN[s.st]} · открыто ${S.tickets.filter(t=>!t.done&&t.cook===s.id).length} · в срок ${onTime(s)}%</small></div><span class="v">${score(s).toFixed(1)}</span></div>`).join(''))
+ +sec('Недовольные гости','отзывы ≤ 3 ★',reviewsHtml(2).includes('rev')?S.reviews.filter(r=>r.stars<=3).slice(0,2).map(x=>`<div class="rev"><span class="stars">${stars(x.stars)}</span> <small>стол ${x.tb} · ${byId(x.waiter).name} · ${hm(x.t)}</small><div>${esc(x.text)}</div></div>`).join('')||'<div class="sub">Нет.</div>':'')
+ +sec('События с камер','без идентификации гостей',feedHtml('cam',3))},
+admin(){const free=TB.filter(t=>t.st==='free').length;const calls=S.alerts.filter(a=>visible(a)&&a.key&&a.key.startsWith('call')).slice(0,2);
+ const Q=[['Нурбек + 3','ждёт 04 мин'],['Сауле + 1','бронь 19:30']];
+ return hdr('Администратор','Гости на входе и состояние зала')
+ +calls.map(a=>`<div class="task"><div class="t1"><span>Вызов</span><span>${hm(a.t)}</span></div><b>${esc(a.txt)}</b></div>`).join('')
+ +sec('Очередь на входе','камера CAM-6',Q.map(q=>`<div class="row"><div class="g"><b>${q[0]}</b><small>${q[1]}</small></div><button class="btn" data-seat="1" ${free?'':'disabled'}>Посадить</button></div>`).join(''))
+ +k3(kp('Свободно столов',free,'из 12','ok'),kp('Гостей в зале',TB.reduce((a,b)=>a+b.guests,0)),kp('Без подхода',TB.filter(t=>t.st==='seated'&&lvl(t)!=='ok').length,'',TB.some(t=>t.st==='seated'&&lvl(t)==='bad')?'bad':''))
+ +sec('Столы','нажмите — подробности',`<div class="grid12">${TB.map(t=>`<div class="cell ${lvl(t)}" data-sel="${t.id}"><b>${t.id}</b>${t.st==='free'?'—':tmr(t.since,slaOf(t))}</div>`).join('')}</div>`)},
+chef(){const open=S.tickets.filter(t=>!t.done).sort((a,b)=>(a.norm-(S.t-a.t0))-(b.norm-(S.t-b.t0)));const late=open.filter(t=>S.t-t.t0>t.norm).length;
+ return hdr('Шеф-повар','Очередь кухни и бара: горящие — сверху')
+ +k3(kp('В очереди',open.length),kp('Просрочено',late,'',late?'bad':'ok'),kp('В срок за смену',Math.round(100*S.stage.cook.ok/S.stage.cook.n)+'%'))
+ +(open.slice(0,6).map(t=>tkCard(t,true)).join('')||OK('Очередь пуста','Кухня свободна.'))
+ +sec('Нагрузка станций','',STAFF.filter(s=>s.role==='cook'||s.role==='bar').map(s=>{const n=S.tickets.filter(t=>!t.done&&t.cook===s.id).length;return `<div class="row"><div class="g"><b>${s.name}</b><small>${STN[s.st]} · в срок ${onTime(s)}%</small><div class="pb"><i class="${n>3?'bad':n>2?'warn':''}" style="width:${Math.min(100,n*25)}%"></i></div></div><span class="v">${n}</span></div>`}).join(''))},
+dish(){const d=S.dish;return hdr('Мойщица · Гульназ','Посуда: очередь и чистый запас')
+ +`<div class="task ${d.dirty>70?'bad':'blue'}"><div class="t1"><span>Мойка</span><span>${d.dirty>70?'перегруз':'в норме'}</span></div><b>Запустить машину</b><p>Цикл — 24 ед. Грязная посуда приходит с убранных столов.</p><div class="act"><button class="btn" data-wash="1">Запустить цикл</button></div></div>`
+ +k3(kp('Грязной',Math.round(d.dirty),'ед.',d.dirty>70?'bad':d.dirty>50?'warn':'ok'),kp('Чистой',Math.round(d.clean),'ед.',d.clean<60?'warn':'ok'),kp('Цикл',24,'ед.'))},
+waiter(){const s=byId('w1');const mine=TB.filter(t=>t.waiter==='w1');
+ const act=mine.filter(t=>t.next&&ACTW.includes(t.next.a)).sort((a,b)=>urg(b)-urg(a));const rest=mine.filter(t=>!act.includes(t));
+ return hdr('Официант · Айдар','Столы 1–4 · сначала самые срочные')
+ +k3(kp('Рейтинг',score(s).toFixed(1),'','ok'),kp('В срок',onTime(s)+'%'),kp('«Спасибо»',s.m.thanks))
+ +(act.length?act.map(tb=>{const l=lvl(tb),a=tb.next.a;return `<div class="task ${l==='bad'?'bad':l==='ok'?'ok':''}"><div class="t1"><span>Стол ${tb.id} · ${STN_NAME[tb.st]}</span>${tmr(tb.since,slaOf(tb))}</div><b>${ACTL[a][1]}</b>${pbar(tb.since,slaOf(tb))}<div class="act"><button class="btn" data-act="${tb.id}">${ACTL[a][0]}</button></div></div>`}).join(''):OK('Срочных дел нет','Проверьте столы, где гости едят.'))
+ +sec('Остальные столы','',rest.map(tb=>`<div class="row"><div class="g"><b>Стол ${tb.id}</b><small>${STN_NAME[tb.st]}${tb.st==='cooking'?' · '+tb.tickets.filter(t=>t.done).length+'/'+tb.tickets.length+' готово':''}</small></div>${tb.st==='eating'?`<span class="tm">${mmss(S.t-tb.since)}</span>`:slaOf(tb)?tmr(tb.since,slaOf(tb)):''}</div>`).join(''))
+ +sec('Отзывы обо мне','',reviewsHtml(2,'w1'))}
+});
+function tkCard(t,chef){const el=S.t-t.t0,l=el>t.norm?'bad':el>t.norm*.75?'':'ok';return `<div class="task ${l}"><div class="t1"><span>#${t.id} · стол ${t.tb} · ${STN[t.st]}</span>${tmr(t.t0,t.norm)}</div><b>${t.items.join(', ')}</b><p>Повар: ${byId(t.cook).name} · норма ${mmss(t.norm)}</p>${pbar(t.t0,t.norm)}<div class="act"><button class="btn" data-tk="${t.id}">Готово</button>${chef?`<button class="btn g2" data-exp="${t.id}">Ускорить</button>`:''}</div></div>`}
+
+function guestHtml(){
+  const tb=tbById(S.gTable),lv=gLevel(gScore()),sc=gScore();
+  const avail=tb.mine||tb.st==='free';
+  let st='';
+  if(tb.mine){st=`<div class="card" style="margin:0 0 10px"><h4>Стол ${tb.id} <small>${STN_NAME[tb.st]}</small></h4><div class="row" style="border:0"><div class="g"><b>${{seated:'Официант скоро подойдёт',menu:'Выбираете — официант примет заказ',cooking:'Заказ готовится',ready:'Блюда готовы, несут к столу',eating:'Приятного аппетита!',bill:'Несут счёт',dirty:'Спасибо, что были у нас!'}[tb.st]||'—'}</b><small>официант ${byId(tb.waiter).name}</small></div>${slaOf(tb)?tmr(tb.since,slaOf(tb)):''}</div>
+   <div class="act" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn g2" data-g="call">Позвать официанта</button>${tb.st==='eating'?'<button class="btn g2" data-g="bill">Попросить счёт</button>':''}</div></div>`}
+  else if(tb.st==='free')st=`<div class="card" style="margin:0 0 10px"><h4>Стол ${tb.id} свободен</h4><p class="sub" style="margin:0 0 8px">Отсканируйте QR на столе: система поймёт, что вы сели, и запустит таймер подхода официанта.</p><button class="btn" data-g="qr">Сканировать QR · +20 баллов</button></div>`;
+  else st=`<div class="note">Стол ${tb.id} занят другими гостями — выберите свободный.</div>`;
+  const canRev=tb.mine&&['eating','bill','dirty'].includes(tb.st)&&!G.sent;
+  let rev='';
+  if(canRev){rev=`<div class="card" style="margin:0 0 10px"><h4>Оцените визит <small>+50 баллов</small></h4><div>${[1,2,3,4,5].map(i=>`<button class="starbtn ${G.stars>=i?'on':''}" data-star="${i}">★</button>`).join('')}</div>
+   <textarea id="gdraft" placeholder="Комментарий: что понравилось, что улучшить…">${esc(G.draft)}</textarea>
+   <div class="chips" style="margin-top:0"><button data-thx="w" class="${G.thx.w?'on':''}">Спасибо ${byId(tb.waiter).name}</button><button data-thx="c" class="${G.thx.c?'on':''}">Спасибо повару</button></div>
+   <button class="btn" data-g="send" ${G.stars?'':'disabled'}>Отправить</button></div>`}
+  else if(G.sent)rev=`<div class="note">Отзыв отправлен и учтён в рейтинге официанта. Спасибо!</div>`;
+  return `<h2>Гость</h2><p class="sub">Приложение лояльности · что видит человек за столом</p>
+  <div class="phone"><div class="ph"><div class="av" style="background:${skinC(G.skin)}"></div><div><b>${G.name}</b><br><small style="color:var(--mu)">${lv[0]} · ${G.visits} визитов</small></div><div class="pts">${G.pts.toLocaleString('ru-RU')} ★</div></div>
+   <div class="pb" style="margin:-2px 0 10px"><i style="width:${Math.min(100,sc/lv[1]*100)}%"></i></div>
+   <small style="color:var(--mu)">Выберите стол:</small><div class="chips">${TB.map(t=>`<button data-gt="${t.id}" class="${S.gTable===t.id?'on':''} ${t.mine||t.st==='free'?'':'x'}">${t.id}</button>`).join('')}</div>
+   ${st}${rev}
+   <div class="card" style="margin:0 0 10px"><h4>Магазин скинов <small>за баллы</small></h4><div class="shop">${SKINS.map(k=>`<div class="sk ${G.skin===k.id?'eq':''}"><div class="av" style="background:${k.c}"></div><b>${k.n}</b><small>${k.price?k.price+' ★':'бесплатно'}</small>${G.owned[k.id]?`<button class="btn ${G.skin===k.id?'g2':''}" data-eq="${k.id}">${G.skin===k.id?'Надет':'Надеть'}</button>`:`<button class="btn" data-buy="${k.id}" ${G.pts<k.price?'disabled':''}>Купить</button>`}</div>`).join('')}</div></div>
+   <div class="card" style="margin:0"><h4>Рейтинг гостя</h4><div class="row" style="border:0"><div class="g"><b>${lv[0]}</b><small>посещаемость ${G.visits} · благодарности ${G.thanks} · отзывы ${G.reviews}</small></div><span class="v">${sc}</span></div>${G.log.slice(0,3).map(x=>`<small style="display:block;color:var(--mu)">${esc(x)}</small>`).join('')}</div></div>
+  <div class="note">Скин виден <b>вам</b> на 3D-карте за вашим столом. Гость не идентифицируется камерами: аналитика привязана к столу и времени, а не к лицу.</div>`}
+
+/* ============ рендер панели ============ */
+function renderPanel(force){
+  if(!S.role)return;
+  let h=INTRO[S.role]&&!S.hid[S.role]?`<div class="note" style="display:flex;gap:8px;align-items:flex-start"><span style="flex:1">💡 ${INTRO[S.role]}</span><button class="sm" data-hide="1">✕</button></div>`:'';
+  if(S.sel&&['manager','admin','waiter'].includes(S.role))h+=tableCard(S.sel);
+  h+=VIEW[S.role]();
+  if(h!==lastHtml||force){const top=panel.scrollTop,ta=$('#gdraft');const had=document.activeElement===ta;panel.innerHTML=h;panel.scrollTop=top;lastHtml=h;if(had){const n=$('#gdraft');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}}
+  updTimers()}
+function updTimers(){
+  $$('[data-since]',panel).forEach(e=>{const sn=+e.dataset.since,sl=+e.dataset.sla,el=S.t-sn;
+    if(e.classList.contains('tm')){e.textContent=mmss(el);if(sl){const r=el/sl;e.classList.toggle('bad',r>1);e.classList.toggle('warn',r>.75&&r<=1);e.classList.toggle('ok',r<=.75)}}
+    else{const r=sl?el/sl:0;e.style.width=Math.min(100,r*100)+'%';e.className=r>1?'bad':r>.75?'warn':''}})}
+panel.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-sel]');if(!t)return;const d=t.dataset;
+  if('close' in d){S.sel=null;renderPanel(true);return}
+  if(d.hide){S.hid[S.role]=1;renderPanel(true);return}
+  if(d.sel){selTable(+d.sel);return}
+  if(d.act){userAct(+d.act);renderPanel();return}
+  if(d.tk){const tk=S.tickets.find(x=>x.id===+d.tk);if(tk&&!tk.done)finishTicket(tk,'user');renderPanel();return}
+  if(d.exp){const tk=S.tickets.find(x=>x.id===+d.exp);if(tk)tk.due=Math.min(tk.due,S.t+30);toast('Тикет #'+tk.id+' ускорен: повару дано 30 секунд','ok');return}
+  if(d.pos){S.pos=d.pos;renderPanel(true);return}
+  if(d.seat){const tb=TB.filter(x=>x.st==='free').sort((a,b)=>(a.next?a.next.due:0)-(b.next?b.next.due:0))[0];if(tb){tb.next={a:'arrive',due:S.t};doAct(tb);selTable(tb.id);toast('Гости посажены за стол '+tb.id,'ok')}return}
+  if(d.wash){S.dish.dirty=Math.max(0,S.dish.dirty-24);S.dish.clean+=24;toast('Цикл запущен: +24 чистых','ok');renderPanel();return}
+  if(d.gt){S.gTable=+d.gt;renderPanel(true);return}
+  if(d.star){G.stars=+d.star;G.draft=($('#gdraft')||{}).value||G.draft;renderPanel(true);return}
+  if(d.thx){G.thx[d.thx]=G.thx[d.thx]?0:1;renderPanel(true);return}
+  if(d.eq){G.skin=d.eq;renderPanel(true);return}
+  if(d.buy){const k=SKINS.find(x=>x.id===d.buy);if(G.pts>=k.price){G.pts-=k.price;G.owned[k.id]=1;G.skin=k.id;G.log.unshift(`−${k.price} баллов: скин «${k.n}»`);toast(`Куплен скин «${k.n}»`,'ok');renderPanel(true)}return}
+  if(d.g){const tb=tbById(S.gTable);
+   if(d.g==='qr'&&tb.st==='free'){tb.next={a:'arrive',due:S.t};doAct(tb);tb.mine=true;tb.guests=2;G.visits++;G.pts+=20;G.sent=false;G.stars=0;G.draft='';G.thx={w:0,c:0};G.log.unshift('+20 баллов за визит (QR)');feed('cam',`Стол ${tb.id}: гость вошёл через QR, таймер подхода пошёл`,tb.cam)}
+   else if(d.g==='call'){alertAdd('warn',`Стол ${tb.id}: гость вызывает официанта (${byId(tb.waiter).name})`,'call'+tb.id+Math.floor(S.t/60),['waiter','manager','admin'],tb.waiter);feed('pos',`Вызов официанта: стол ${tb.id}`)}
+   else if(d.g==='bill'&&tb.st==='eating'){tb.next={a:'askbill',due:S.t};doAct(tb)}
+   else if(d.g==='send'&&G.stars){const w=byId(tb.waiter);const tx=($('#gdraft')||{}).value||G.draft;S.reviews.unshift({t:S.t,stars:G.stars,text:tx.trim()||'(без комментария)',waiter:w.id,tb:tb.id});w.m.stars.push(G.stars);let b=50+(tx.trim().length>20?30:0);G.reviews++;
+     if(G.thx.w){w.m.thanks++;S.thanks++;G.thanks++;b+=10}if(G.thx.c)b+=10;G.pts+=b;G.log.unshift(`+${b} баллов за отзыв${G.thx.w?' и «спасибо»':''}`);G.sent=true;toast(`Отзыв принят: +${b} баллов`,'ok')}
+   renderPanel(true);return}});
+panel.addEventListener('input',e=>{if(e.target.id==='gdraft')G.draft=e.target.value});
+function selTable(id){S.sel=id;const tb=tbById(id);flyTo({t:[tb.x,0,tb.z],r:11,az:.45,pol:.95},1000);renderPanel(true)}
+function pickCam(id){S.camSel=S.camSel===id?null:id;cEls.forEach((e,i)=>e.classList.toggle('on',CAMS[i].id===S.camSel))}
+
+const BR=[{n:'Лаундж',a:'филиал 1'},{n:'Зал',a:'филиал 2'}];
+S.hid={};S.branch=0;S.other={rev:932000,checks:24,sla:68,rating:4.1,late:5};
+const brSum=()=>({rev:S.revenue,checks:S.checks,sla:slaPct(),rating:avgStars(),late:TB.filter(t=>lvl(t)==='bad').length});
+function switchBranch(i){if(i===S.branch)return;const saved=brSum(),o=S.other;S.other=saved;S.branch=i;S.revenue=o.rev;S.checks=o.checks;
+ Object.values(S.stage).forEach(g=>{g.ok=Math.round(g.n*clamp(o.sla/100+R(-.06,.06),.4,.98))});
+ S.tickets=[];S.alerts=[];S.feed=[];S.sel=null;S.reviews.forEach(r=>r.stars=clamp(r.stars+(i?-1:1)*(Math.random()<.4?1:0),1,5));
+ TB.forEach(t=>{Object.assign(t,{st:'free',since:0,next:null,guests:0,tickets:[],late:0,log:[],check:0,mine:false,flag:false})});seedTables();buildTheme(i);
+ $$('#br button').forEach(b=>b.classList.toggle('on',+b.dataset.b===i));toast('Ресторан · '+BR[i].n+': '+BR[i].a,'ok');lastHtml='';renderPanel(true)}
+$('#br').onclick=e=>{const b=e.target.closest('button');if(b)switchBranch(+b.dataset.b)};
+/* ============ управление ============ */
+$('#spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#spd button').forEach(x=>x.classList.remove('on'));b.classList.add('on');const v=+b.dataset.v;S.paused=v===0;if(v)S.speed=v};
+$('#bOrbit').onclick=e=>{S.orbit=!S.orbit;e.currentTarget.classList.toggle('on',S.orbit);if(S.orbit)tween=null};
+$('#bCams').onclick=e=>{S.layers.cams=!S.layers.cams;e.currentTarget.classList.toggle('on',S.layers.cams);camObjs.forEach(c=>c.cone.visible=S.layers.cams);cEls.forEach(x=>x.style.display=S.layers.cams?'':'none');if(!S.layers.cams){S.camSel=null;cEls.forEach(x=>x.classList.remove('on'))}else{flyTo(HOME)}};
+$('#bTables').onclick=e=>{S.layers.tables=!S.layers.tables;e.currentTarget.classList.toggle('on',S.layers.tables)};
+$('#bStaff').onclick=e=>{S.layers.staff=!S.layers.staff;e.currentTarget.classList.toggle('on',S.layers.staff)};
+/* тур */
+const TOUR=[
+ ['Вход и встреча','Гость заходит. Администратор видит очередь и свободные столы. Камера у входа фиксирует ожидание — гость не опознаётся, считается только время.',{t:[-5,0,6],r:11,az:.35,pol:.95}],
+ ['Посадка → таймер','Гость сел за стол — камера зала запускает таймер «подход официанта»: норма 2 минуты. Это точка, где чаще всего теряется гостеприимство.',{t:[-5,0,-1.5],r:14,az:.4,pol:.95}],
+ ['Подход и заказ','Официант подошёл — время зафиксировано. Заказ в iiko / R-Keeper открывается, позиции уходят на станции.',{t:[-5.3,0,-2],r:9,az:.6,pol:1.0}],
+ ['Кухня','Заказ разделён на тикеты по станциям. У каждого — норма времени. Шеф видит просрочку и перераспределяет, повар получает только свои позиции.',{t:[8,0,-3.5],r:12,az:.5,pol:.85}],
+ ['Бар','Напитки — отдельный тикет. Гость не должен ждать воду дольше нормы: бармен видит очередь и таймер.',{t:[6.2,0,3],r:9,az:.35,pol:.9}],
+ ['Раздача и подача','Готово → таймер 90 секунд до подачи: горячее остывает. Если официант занят, управляющий видит рекомендацию, кого отправить.',{t:[3,0,-3],r:10,az:.7,pol:.95}],
+ ['Счёт и уборка','Гость просит счёт из приложения, платит, оставляет отзыв и получает баллы. Стол убран — посуда идёт на мойку, мойка влияет на кухню.',{t:[9,0,2.5],r:11,az:.5,pol:.9}],
+ ['Итог смены','Всё складывается в рейтинг официантов, поваров и гостей — и в понятный отчёт собственнику: где проседаем и кто лучше всех.',HOME]];
+let tourT=null;
+const tourShow=i=>{S.tour=i;const el=$('#tour');if(i<0){el.style.display='none';$('#bTour').classList.remove('on');clearInterval(tourT);return}
+  const s=TOUR[i];el.style.display='block';$('#tourH').textContent=`${i+1}. ${s[0]}`;$('#tourP').textContent=s[1];$('#tDots').innerHTML=TOUR.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');flyTo(s[2],1800);S.orbit=false;$('#bOrbit').classList.remove('on')};
+$('#bTour').onclick=()=>{if(S.tour>=0){tourShow(-1);return}$('#bTour').classList.add('on');tourShow(0);clearInterval(tourT);tourT=setInterval(()=>{if(S.tour<0)return;tourShow((S.tour+1)%TOUR.length)},9000)};
+$('#tNext').onclick=()=>{clearInterval(tourT);tourShow((S.tour+1)%TOUR.length)};$('#tPrev').onclick=()=>{clearInterval(tourT);tourShow((S.tour+TOUR.length-1)%TOUR.length)};$('#tClose').onclick=()=>tourShow(-1);
+
+/* ============ цикл ============ */
+function renderPov(W,H){
+  const c=camObjs[S.camSel-1];const pov=$('#pov');const w=Math.min(300,W*.55),h=Math.round(w*.62);
+  pov.style.display='block';pov.style.width=w+'px';pov.style.height=h+'px';$('#povT').textContent=`CAM-${S.camSel} · ${CAMS[S.camSel-1].n} · демо-кадр`;
+  const ev=S.feed.find(f=>f.src==='cam'&&f.cam===S.camSel);$('#povE').textContent=ev?ev.txt:'Событий в зоне нет';
+  c.pc.aspect=w/h;c.pc.updateProjectionMatrix();const vis=camObjs.map(x=>x.cone.visible);camObjs.forEach(x=>x.cone.visible=false);
+  renderer.setScissorTest(true);renderer.setViewport(12,H-h-12,w,h);renderer.setScissor(12,H-h-12,w,h);renderer.render(scene,c.pc);renderer.setScissorTest(false);
+  camObjs.forEach((x,i)=>x.cone.visible=vis[i])}
+let last=performance.now(),acc=0,uiAcc=0;
+function frame(ts){
+  const dt=Math.min(.1,(ts-last)/1000);last=ts;const time=ts/1000;
+  if(!S.paused)step(dt*S.speed);
+  Object.values(actors).forEach(a=>a.update(dt,time));
+  if(tween){const k=clamp((ts-tween.s)/tween.ms,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;V.az=tween.f.az+(tween.o.az-tween.f.az)*e;V.pol=tween.f.pol+(tween.o.pol-tween.f.pol)*e;V.r=tween.f.r+(tween.o.r-tween.f.r)*e;V.t.lerpVectors(tween.f.t,tween.o.t,e);if(k>=1)tween=null}
+  if(S.orbit&&!tween)V.az+=dt*.12;
+  setCam();sync3d(time);
+  const W=stage.clientWidth,H=stage.clientHeight;
+  renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.render(scene,camera);
+  if(S.camSel&&S.layers.cams)renderPov(W,H);else $('#pov').style.display='none';
+  updLabels();
+  uiAcc+=dt;if(uiAcc>.5){uiAcc=0;$('#clock').textContent=clockStr(S.t);updLabelText();
+    if(S.role==='guest'){const tb=tbById(S.gTable);const sig=[S.gTable,tb.st,tb.mine,G.pts,G.skin,G.stars,G.sent,G.thx.w,G.thx.c,Object.keys(G.owned).length].join('|');if(sig!==S._gs){S._gs=sig;renderPanel(true)}else updTimers()}
+    else renderPanel()}
+  requestAnimationFrame(frame)}
+seedTables();resize();setCam();updLabelText();
+openModal();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
