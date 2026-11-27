@@ -12,6 +12,8 @@
 <meta property="og:description" content="Корпоративные сайты, кликабельные прототипы продуктов и 3D-демо для компаний Казахстана и СНГ. Пять работ, которые можно открыть и пощёлкать.">
 <meta property="og:image" content="https://yessenaliev.github.io/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://yessenaliev.github.io/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Dias Yessenaliev","url":"https://yessenaliev.github.io/","image":"https://yessenaliev.github.io/assets/og.jpg","description":"Корпоративные сайты, кликабельные прототипы продуктов и интерактивные 3D-демо для компаний Казахстана и СНГ.","telephone":"+77753219818","priceRange":"от 150 000 ₸","address":{"@type":"PostalAddress","addressCountry":"KZ"},"areaServed":["KZ","UZ","KG","RU","BY","AZ","AM"],"sameAs":["https://t.me/Dias10101"]}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070a09'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='800' font-size='26' text-anchor='middle' fill='%235df2b6'%3EDY%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,6 +147,13 @@ h2{font:600 clamp(26px,4.5vw,58px)/1.06 var(--display);letter-spacing:-.035em;ma
 .price{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .price b{font:600 clamp(18px,1.7vw,22px)/1 var(--display);letter-spacing:-.03em}
 .price small{color:var(--mute);font-size:14.5px}
+.card .more{color:var(--acc);font-weight:600}
+.plans-head{margin:clamp(46px,7vh,76px) 0 22px;scroll-margin-top:90px}
+.plans-head h3{font:600 clamp(21px,2.6vw,32px)/1.15 var(--display);letter-spacing:-.03em;margin:0}
+.card .ask{justify-content:center;margin-bottom:20px}
+.card ul:has(~.ask){flex:1 0 auto;align-content:start}
+.card .ask~.price{margin-top:0}
+.terms{margin-top:22px;max-width:90ch}
 
 /* работы: карточки наезжают друг на друга */
 .stack{position:relative}
@@ -288,7 +297,7 @@ html[lang=en] [data-ru]{display:none!important}
       <span data-en><span class="ln" style="--i:0"><i>Websites, prototypes</i></span> <span class="ln" style="--i:1"><i>and 3D demos that</i></span> <span class="ln" style="--i:2"><i>sell <em>your product</em></i></span></span>
     </h1>
     <div class="hero-row">
-      <p class="lead fu" style="--i:0"><span data-ru>Делаю под ключ для строительных, производственных и сервисных компаний Казахстана и СНГ. Работаю удалённо по договору: фиксированная цена до старта, первая рабочая версия через 3–5 дней, 14 дней бесплатных правок после сдачи.</span><span data-en>Turnkey builds for construction, manufacturing and service companies in Kazakhstan and across the CIS. Remote work under contract: a fixed price before we start, a first working version in 3–5 days, and 14 days of free fixes after delivery.</span></p>
+      <p class="lead fu" style="--i:0"><span data-ru>Делаю под ключ для строительных, производственных и сервисных компаний Казахстана и СНГ. Работаю удалённо по договору: фиксированная цена до старта, первая рабочая версия через 3–5 дней, 14 дней бесплатно исправляю ошибки после сдачи.</span><span data-en>Turnkey builds for construction, manufacturing and service companies in Kazakhstan and across the CIS. Remote work under contract: a fixed price before we start, a first working version in 3–5 days, and 14 days of free bug fixes after delivery.</span></p>
       <div class="btns fu" style="--i:1">
         <a class="btn primary mag" href="https://t.me/Dias10101" target="_blank" rel="noopener"><span data-ru>Написать в Telegram</span><span data-en>Message on Telegram</span><span class="arr">↗</span></a>
         <a class="btn mag" href="https://wa.me/77753219818" target="_blank" rel="noopener">WhatsApp<span class="arr">↗</span></a>
@@ -329,11 +338,11 @@ html[lang=en] [data-ru]{display:none!important}
         <h3><span data-ru>Корпоративный сайт</span><span data-en>Company website</span></h3>
         <p><span data-ru>Сайт, который объясняет, чем вы отличаетесь, и приводит заявки.</span><span data-en>A site that shows what sets you apart and brings in leads.</span></p>
         <ul>
-          <li><span data-ru>Казахская и русская версии</span><span data-en>Multiple language versions</span></li>
-          <li><span data-ru>Видео и анимация на первом экране</span><span data-en>Video and motion on the first screen</span></li>
-          <li><span data-ru>Заявки в WhatsApp, адаптив под телефон</span><span data-en>WhatsApp leads, mobile-first</span></li>
+          <li><span data-ru>Заявки с сайта в WhatsApp</span><span data-en>Leads straight to WhatsApp</span></li>
+          <li><span data-ru>Удобно с телефона</span><span data-en>Built for phones first</span></li>
+          <li><a class="more" href="#plans"><span data-ru>Три пакета: что входит в каждый ↓</span><span data-en>Three packages: what each includes ↓</span></a></li>
         </ul>
-        <div class="price"><b><span data-ru>от 150 000 ₸</span><span data-en>from $300</span></b><small><span data-ru>≈ $300 · 5–10 дней</span><span data-en>5–10 days</span></small></div>
+        <div class="price"><b><span data-ru>от 150 000 ₸</span><span data-en>from $300</span></b><small><span data-ru>≈ $300 · от 5 дней</span><span data-en>from 5 days</span></small></div>
       </div>
       <div class="card" data-r style="--d:.1s">
         <div class="num">02</div>
@@ -344,7 +353,7 @@ html[lang=en] [data-ru]{display:none!important}
           <li><span data-ru>Экраны по вашему ТЗ</span><span data-en>Screens built from your spec</span></li>
           <li><span data-ru>Открывается по ссылке, без установки</span><span data-en>Opens by link, nothing to install</span></li>
         </ul>
-        <div class="price"><b><span data-ru>от 250 000 ₸</span><span data-en>from $500</span></b><small><span data-ru>≈ $500 · 7–14 дней</span><span data-en>7–14 days</span></small></div>
+        <div class="price"><b><span data-ru>от 250 000 ₸</span><span data-en>from $500</span></b><small><span data-ru>≈ $500 · от 7 дней</span><span data-en>from 7 days</span></small></div>
       </div>
       <div class="card" data-r style="--d:.2s">
         <div class="num">03</div>
@@ -355,9 +364,54 @@ html[lang=en] [data-ru]{display:none!important}
           <li><span data-ru>Задачи и показатели по ролям</span><span data-en>Tasks and metrics per role</span></li>
           <li><span data-ru>Сценарий показа за 2 минуты</span><span data-en>A 2-minute guided tour</span></li>
         </ul>
-        <div class="price"><b><span data-ru>от 350 000 ₸</span><span data-en>from $700</span></b><small><span data-ru>≈ $700 · 10–15 дней</span><span data-en>10–15 days</span></small></div>
+        <div class="price"><b><span data-ru>от 350 000 ₸</span><span data-en>from $700</span></b><small><span data-ru>≈ $700 · от 10 дней</span><span data-en>from 10 days</span></small></div>
       </div>
     </div>
+
+    <div class="plans-head" id="plans" data-r>
+      <h3><span data-ru>Сайты: три пакета</span><span data-en>Websites: three packages</span></h3>
+    </div>
+    <div class="grid">
+      <div class="card" data-r>
+        <div class="num"><span data-ru>Базовый</span><span data-en>Basic</span></div>
+        <h3><span data-ru>Лендинг для заявок</span><span data-en>A lead-generating landing page</span></h3>
+        <ul>
+          <li><span data-ru>Одна страница на одном языке</span><span data-en>One page, one language</span></li>
+          <li><span data-ru>До 6 карточек товаров или услуг</span><span data-en>Up to 6 product or service cards</span></li>
+          <li><span data-ru>Форма заявки и кнопка WhatsApp</span><span data-en>Request form and WhatsApp button</span></li>
+          <li><span data-ru>Удобно с телефона</span><span data-en>Mobile-first layout</span></li>
+        </ul>
+        <a class="pill ask" data-ru href="https://wa.me/77753219818?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%81%D0%B0%D0%B9%D1%82%2C%20%D0%BF%D0%B0%D0%BA%D0%B5%D1%82%20%C2%AB%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9%C2%BB." target="_blank" rel="noopener">Обсудить в WhatsApp</a>
+        <a class="pill ask" data-en href="https://wa.me/77753219818?text=Hello!%20I%20am%20interested%20in%20the%20Basic%20website%20package." target="_blank" rel="noopener">Discuss on WhatsApp</a>
+        <div class="price"><b><span data-ru>150 000 ₸</span><span data-en>$300</span></b><small><span data-ru>≈ $300 · 5 дней</span><span data-en>5 days</span></small></div>
+      </div>
+      <div class="card" data-r style="--d:.1s">
+        <div class="num"><span data-ru>Стандарт</span><span data-en>Standard</span></div>
+        <h3><span data-ru>Сайт компании на двух языках</span><span data-en>A bilingual company website</span></h3>
+        <ul>
+          <li><span data-ru>До 5 разделов</span><span data-en>Up to 5 sections</span></li>
+          <li><span data-ru>Казахская и русская версии</span><span data-en>Two language versions</span></li>
+          <li><span data-ru>Аналитика: видно, откуда приходят заявки</span><span data-en>Analytics to see where leads come from</span></li>
+          <li><span data-ru>Заявки в WhatsApp, адаптив под телефон</span><span data-en>WhatsApp leads, mobile-first</span></li>
+        </ul>
+        <a class="pill ask" data-ru href="https://wa.me/77753219818?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%81%D0%B0%D0%B9%D1%82%2C%20%D0%BF%D0%B0%D0%BA%D0%B5%D1%82%20%C2%AB%D0%A1%D1%82%D0%B0%D0%BD%D0%B4%D0%B0%D1%80%D1%82%C2%BB." target="_blank" rel="noopener">Обсудить в WhatsApp</a>
+        <a class="pill ask" data-en href="https://wa.me/77753219818?text=Hello!%20I%20am%20interested%20in%20the%20Standard%20website%20package." target="_blank" rel="noopener">Discuss on WhatsApp</a>
+        <div class="price"><b><span data-ru>300 000 ₸</span><span data-en>$600</span></b><small><span data-ru>≈ $600 · 7–10 дней</span><span data-en>7–10 days</span></small></div>
+      </div>
+      <div class="card" data-r style="--d:.2s">
+        <div class="num"><span data-ru>Премиум</span><span data-en>Premium</span></div>
+        <h3><span data-ru>Сайт с видео и отчётностью</span><span data-en>Video and client reporting</span></h3>
+        <ul>
+          <li><span data-ru>Всё из пакета «Стандарт»</span><span data-en>Everything in Standard</span></li>
+          <li><span data-ru>Видео и анимация</span><span data-en>Video and motion</span></li>
+          <li><span data-ru>Раздел отчётности для вашего заказчика</span><span data-en>A reporting section for your clients</span></li>
+        </ul>
+        <a class="pill ask" data-ru href="https://wa.me/77753219818?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%81%D0%B0%D0%B9%D1%82%2C%20%D0%BF%D0%B0%D0%BA%D0%B5%D1%82%20%C2%AB%D0%9F%D1%80%D0%B5%D0%BC%D0%B8%D1%83%D0%BC%C2%BB." target="_blank" rel="noopener">Обсудить в WhatsApp</a>
+        <a class="pill ask" data-en href="https://wa.me/77753219818?text=Hello!%20I%20am%20interested%20in%20the%20Premium%20website%20package." target="_blank" rel="noopener">Discuss on WhatsApp</a>
+        <div class="price"><b><span data-ru>500 000 ₸</span><span data-en>$1,000</span></b><small><span data-ru>≈ $1 000 · 14 дней</span><span data-en>14 days</span></small></div>
+      </div>
+    </div>
+    <p class="sub terms" data-r><span data-ru>В каждом пакете два круга правок и 14 дней бесплатного исправления ошибок после сдачи. Тексты и фото предоставляете вы, их подготовку можно заказать отдельно. Домен и хостинг оплачиваются отдельно. Срок считается с дня, когда получены предоплата и материалы.</span><span data-en>Every package includes two revision rounds and 14 days of free bug fixes after delivery. You provide texts and photos, or order them separately. Domain and hosting are paid separately. The timeline starts once the deposit and materials are received.</span></p>
   </div>
 </section>
 
@@ -652,6 +706,23 @@ html[lang=en] [data-ru]{display:none!important}
     const title = (h.querySelector(`[data-${lang}]`) || h).textContent.trim();
     openViewer(a.href, title, card.querySelector(".shot .im"));
   }));
+})();
+</script>
+<script>
+/* Яндекс Метрика: вставьте номер счётчика между кавычками. Пока он пуст, ничего не загружается. */
+(() => {
+  const ID = "";
+  if (!ID || location.hostname !== "yessenaliev.github.io") return;
+  window.ym = window.ym || function(){ (window.ym.a = window.ym.a || []).push(arguments) };
+  window.ym.l = Date.now();
+  const s = document.createElement("script"); s.async = true; s.src = "https://mc.yandex.ru/metrika/tag.js";
+  document.head.appendChild(s);
+  ym(Number(ID), "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+  addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a"); if (!a) return;
+    const goal = a.hostname === "t.me" ? "telegram" : a.hostname === "wa.me" ? "whatsapp" : a.hasAttribute("data-view") ? "work_open" : "";
+    if (goal) ym(Number(ID), "reachGoal", goal);
+  }, true);
 })();
 </script>
 </body>
