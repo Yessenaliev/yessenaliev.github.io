@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Блок-модуль в 3D</title>
+<meta name="description" content="Пример 3D-показа блок-модуля: три планировки, вид без крыши и изнутри, картинки.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Блок-модуль в 3D: пример показа">
+<meta property="og:description" content="Офис, жильё на 4 и санитарный модуль. Можно крутить, снять крышу и заглянуть внутрь.">
+<meta property="og:url" content="https://yessenaliev.github.io/demo/modul/">
+<meta property="og:image" content="https://yessenaliev.github.io/demo/modul/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="750">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--panel:rgba(15,22,29,.86);--line:rgba(255,255,255,.14);--text:#eef3f8;--muted:#a9b9c8;--accent:#ffa22b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#aebccb;color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+canvas{display:block;touch-action:none}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 0;pointer-events:none;z-index:3}
+.box{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.title{padding:10px 14px;max-width:440px}
+.title b{display:block;font-size:16px}
+.title span{display:block;color:var(--muted);font-size:12px}
+.variants{display:flex;gap:4px;padding:5px}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 13px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.variants button{border-color:transparent;background:transparent;font-weight:600}
+.variants button[aria-pressed="true"]{background:var(--accent);color:#1b1200}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;z-index:3}
+.cap{padding:10px 16px;width:100%;max-width:780px}
+.cap h1{font-size:15px;color:var(--accent);margin-bottom:2px}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:100%;max-width:980px}
+.bar button{pointer-events:auto}
+.tools{pointer-events:auto;display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center}
+.tools button{font-size:13px;padding:7px 11px}
+.sw{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.65)}
+.sw[aria-pressed="true"]{border:3px solid var(--accent)}
+.title a{color:#ffc477}
+.bar button.pics{background:var(--accent);color:#1b1200;border-color:var(--accent);font-weight:700}
+#gallery{position:fixed;inset:0;z-index:6;background:#10171f;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+#gallery[hidden]{display:none}
+#gallery header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 4px 12px;background:#10171f;max-width:1100px;margin:0 auto}
+#gallery header p{color:var(--muted);font-size:13px}
+#gallery header b{display:block;font-size:16px;color:var(--text)}
+#gallery figure{max-width:1100px;margin:0 auto 18px}
+#gallery img{display:block;width:100%;height:auto;border-radius:12px;background:#1b252f}
+#gallery figcaption{color:var(--muted);font-size:13px;padding:6px 4px 0}
+#load{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#aebccb;color:#10171f;font-weight:700;text-align:center;padding:24px}
+#load[hidden]{display:none}
+.dim{position:fixed;left:0;top:0;z-index:2;transform:translate(-50%,-50%);background:#fff;color:#10171f;border-radius:8px;padding:3px 8px;font-weight:700;font-size:12px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.dim[hidden]{display:none}
+@media(max-width:760px){
+  .top{flex-direction:column;align-items:stretch;gap:6px;padding-left:8px;padding-right:8px}
+  .title{padding:7px 10px}.title b{font-size:14px}.title span{font-size:11px;line-height:1.3}
+  .variants button{flex:1;padding:7px 4px;font-size:12.5px}
+  .bar button{flex:1 1 30%;padding:8px 2px;font-size:12px}
+  .cap{font-size:12px;padding:8px 11px}.cap h1{font-size:13.5px}
+  .bottom{gap:6px;padding-left:8px;padding-right:8px}
+  .tools button:not(.sw){font-size:12px;padding:6px 8px}
+  .sw{width:26px;height:26px}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<div id="load">Загружаю 3D-модель…</div>
+
+<div class="top">
+  <div class="box title">
+    <b>Блок-модуль 6 × 2,4 м</b>
+    <span>Пример 3D-показа от Dias Yessenaliev. Без марки и без заказчика: размеры и комплектация условные. 3D нужно для показа, это не чертёж и не расчёт.</span>
+    <span><a href="/" target="_blank" rel="noopener">Другие работы и контакты</a></span>
+  </div>
+  <div class="box variants" role="group" aria-label="Планировка">
+    <button data-variant="office" aria-pressed="true">Офис</button>
+    <button data-variant="living" aria-pressed="false">Жильё на 4</button>
+    <button data-variant="sanitary" aria-pressed="false">Санитарный</button>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="box cap" aria-live="polite"><h1 id="capT"></h1><div id="capB"></div></div>
+  <div class="tools">
+    <button id="tDoor" aria-pressed="false">Дверь</button>
+    <button id="tDim" aria-pressed="false">Размеры</button>
+    <button id="tEve" aria-pressed="false">Вечер</button>
+    <span id="swatches" aria-label="Цвет стен"></span>
+    <button id="tCopy">Скопировать выбор</button>
+  </div>
+  <div class="bar">
+    <button data-view="out" aria-pressed="true">Снаружи</button>
+    <button data-view="cut" aria-pressed="false">Без крыши</button>
+    <button data-view="plan" aria-pressed="false">План сверху</button>
+    <button data-view="inside" aria-pressed="false">Внутри</button>
+    <button class="pics" id="bPics" aria-haspopup="dialog">Картинки</button>
+  </div>
+</div>
+
+<div id="gallery" role="dialog" aria-modal="true" aria-label="Картинки модуля" hidden>
+  <header><p><b>Картинки модуля</b>Это 3D-картинки, не фотографии. Комплектация условная.</p><button id="bClose">Закрыть</button></header>
+  <figure><img data-src="renders/ext.jpg" width="1600" height="1000" alt="Офисный модуль снаружи"><figcaption>Офисный модуль снаружи</figcaption></figure>
+  <figure><img data-src="renders/cut_office.jpg" width="1600" height="1000" alt="Офис: вид без крыши"><figcaption>Офис: вид без крыши</figcaption></figure>
+  <figure><img data-src="renders/in_office.jpg" width="1600" height="1000" alt="Офис изнутри"><figcaption>Офис изнутри</figcaption></figure>
+  <figure><img data-src="renders/cut_living.jpg" width="1600" height="1000" alt="Жильё на 4 человека"><figcaption>Жильё на 4 человека</figcaption></figure>
+  <figure><img data-src="renders/cut_sanitary.jpg" width="1600" height="1000" alt="Санитарный модуль"><figcaption>Санитарный модуль</figcaption></figure>
+  <figure><img data-src="renders/ext_back.jpg" width="1600" height="1000" alt="Вид с другой стороны"><figcaption>Вид с другой стороны</figcaption></figure>
+  <figure><img data-src="renders/plan_office.jpg" width="1600" height="1000" alt="Офис: план сверху"><figcaption>Офис: план сверху</figcaption></figure>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = id => document.getElementById(id);
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'}); }
+catch (e) { $('load').textContent = 'Этот браузер не смог запустить 3D. Откройте ссылку в Chrome или Safari.'; throw e; }
+const phone = matchMedia('(pointer:coarse)').matches || innerWidth < 760;
+renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.75 : 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.prepend(renderer.domElement);
+
+/* небо и отражения */
+function skyTexture(top, mid, low, ground) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0,0,0,512);
+  [[0,top],[.36,mid],[.495,low],[.51,ground],[1,'#4a4740']].forEach(s => gr.addColorStop(...s));
+  g.fillStyle = gr; g.fillRect(0,0,1024,512);
+  for (let i=0;i<70;i++) {
+    const x = (i*197)%1024, y = 90 + (i*83)%130, r = 30 + (i*29)%70;
+    const k = g.createRadialGradient(x,y,0,x,y,r);
+    k.addColorStop(0,'rgba(255,255,255,.22)'); k.addColorStop(1,'rgba(255,255,255,0)');
+    g.save(); g.translate(x,y); g.scale(2.4,.55); g.translate(-x,-y); g.fillStyle = k; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping;
+  return t;
+}
+const skyDay = skyTexture('#3d6db0','#7ea6d6','#cfdcea','#6f6a60');
+const skyEve = skyTexture('#101a33','#33436a','#b9795a','#34302b');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(26, innerWidth/innerHeight, .05, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enablePan = false;
+
+const sun = new THREE.DirectionalLight(0xfff0d8, 3.2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(phone ? 2048 : 4096, phone ? 2048 : 4096);
+Object.assign(sun.shadow.camera, {left:-7, right:7, top:7, bottom:-7, near:1, far:40});
+sun.shadow.bias = -.00025;
+sun.shadow.normalBias = .018;
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xdfeaff, 0x7a6f5e, .55);
+scene.add(hemi);
+const lamps = [-1.75, .05, 1.85].map(x => {
+  const l = new THREE.PointLight(0xffe9cc, 0, 5, 1.7); l.position.set(x, 2.45, 0); scene.add(l); return l;
+});
+const porch = new THREE.PointLight(0xffd9a0, 0, 5, 1.8); porch.position.set(1.37, 2.2, 1.45); scene.add(porch);
+
+/* состояние */
+const TEXT = {
+  office: ['Офис на объект','Два рабочих места, шкаф с полками, стол для встреч, доска, кондиционер, конвектор, кулер, вешалка и огнетушитель.'],
+  living: ['Жильё на 4 человека','Две двухъярусные кровати, три шкафчика, стол и два стула, скамья и вешалка у входа, кондиционер и конвектор.'],
+  sanitary: ['Санитарный модуль','Две душевые кабины, два туалета в кабинах, три умывальника с зеркалами, водонагреватель, скамья и матовые стёкла.'],
+};
+const COLORS = [['Белый','#dfe1de'],['Серый','#a7adb0'],['Синий','#2f5e8c'],['Песочный','#c9b48c']];
+const VIEWS = {
+  out:    {t:V(.1,1.25,0), p:V(9.3,1.8,10.6), fov:26, hide:[]},
+  cut:    {t:V(0,.8,.05), p:V(3.5,8.9,10.1), fov:26, hide:['roof','wall_front','door_leaf','frost_front']},
+  plan:   {t:V(0,.3,0), p:V(0,15,.02), fov:26, hide:['roof','wall_front','door_leaf','frost_front']},
+  inside: {t:V(-1.9,1.1,-.2), eye:V(2.1,1.86,.46), fov:80, hide:['door_leaf']},
+};
+let variant = 'office', view = 'out', doorOpen = false, dims = false, evening = false, color = 0;
+let parts = {}, facade = [], door = null, doorK = 0, camGoal = null, ready = false;
+
+const group = name => parts[name];
+function applyVisibility() {
+  if (!ready) return;
+  const hidden = new Set(VIEWS[view].hide);
+  for (const name in parts) if (parts[name]) parts[name].visible = !hidden.has(name);
+  for (const v of ['office','living','sanitary']) group('var_'+v).visible = v === variant;
+  const wet = variant === 'sanitary';
+  group('floor_wood').visible = !wet; group('floor_wet').visible = wet;
+  for (const n of ['frost_front','frost_left']) if (group(n)) group(n).visible = wet && !hidden.has(n);
+  if (door) door.visible = !hidden.has('door_leaf');
+  group('ground').visible = true;
+}
+function caption() {
+  const [t, b] = TEXT[variant];
+  $('capT').textContent = t; $('capB').textContent = b;
+}
+function light() {
+  const inside = view === 'inside';
+  scene.background = evening ? skyEve : skyDay;
+  scene.environment = evening ? skyEve : skyDay;
+  scene.environmentIntensity = inside ? .38 : evening ? .62 : .5;
+  sun.intensity = evening ? .55 : inside ? 2.2 : 3.9;
+  sun.color.set(evening ? 0xff9a62 : 0xfff0d8);
+  sun.position.set(...(view === 'plan' ? [-3, 13, 2.5] : view === 'cut' ? [-4, 10, 6] : [-4.6, 7.2, 9]));
+  hemi.intensity = evening ? .45 : inside ? .25 : .22;
+  const lamp = evening ? 5.5 : inside ? 3.2 : 0;
+  const roofOff = view === 'cut' || view === 'plan';
+  for (const l of lamps) l.intensity = roofOff ? (evening ? 3 : 0) : lamp;
+  porch.intensity = evening ? 3.5 : 0;
+  renderer.toneMappingExposure = evening ? 1.5 : inside ? 1.05 : .95;
+}
+function goalFor(name) {
+  const v = VIEWS[name], a = camera.aspect;
+  if (name === 'inside') {
+    const aim = a < 1 ? V(-1.6, .95, -.7) : v.t.clone();   /* на узком экране смотрим на рабочие места */
+    return {pos:v.eye.clone(), t:v.eye.clone().add(aim.sub(v.eye).normalize().multiplyScalar(.05))};
+  }
+  const fit = a >= 1.45 ? 1 : Math.max(1, (name === 'plan' ? 1.15 : 1.12) / a);
+  const p = v.p.clone().multiplyScalar(fit);
+  /* на узком экране план разворачиваем вдоль экрана */
+  if (name === 'plan' && a < 1) return {pos:V(v.t.x - .42, v.t.y + 27 * Math.max(1, .46 / a), v.t.z), t:v.t.clone().add(V(-.45, 0, 0))};
+  return {pos:v.t.clone().add(p), t:v.t.clone()};
+}
+function setView(name, instant) {
+  const wasInside = view === 'inside';
+  view = name;
+  const v = VIEWS[name], inside = name === 'inside';
+  camera.fov = inside ? (camera.aspect < 1 ? 92 : v.fov) : v.fov;
+  camera.updateProjectionMatrix();
+  controls.enableZoom = !inside;
+  controls.rotateSpeed = inside ? -.28 : 1;
+  controls.minDistance = inside ? .01 : 5;
+  controls.maxDistance = inside ? .2 : 60;
+  controls.minPolarAngle = inside ? .55 : 0;
+  controls.maxPolarAngle = inside ? 2.4 : Math.PI * .495;
+  const g = goalFor(name);
+  if (instant || inside || wasInside) { camera.position.copy(g.pos); controls.target.copy(g.t); camGoal = null; }
+  else camGoal = g;
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === name);
+  applyVisibility(); light(); invalidate();
+}
+function setVariant(name) {
+  variant = name;
+  for (const b of document.querySelectorAll('[data-variant]')) b.setAttribute('aria-pressed', b.dataset.variant === name);
+  caption(); applyVisibility();
+  if (view === 'out') setView('cut'); else invalidate();
+}
+for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => setView(b.dataset.view);
+/* картинки подгружаются только при открытии */
+function closeGallery() { $('gallery').hidden = true; $('bPics').focus(); invalidate(); }
+$('bPics').onclick = () => {
+  for (const img of $('gallery').querySelectorAll('img[data-src]')) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+  $('gallery').hidden = false; $('gallery').scrollTop = 0; $('bClose').focus({preventScroll:true});
+};
+$('bClose').onclick = closeGallery;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('gallery').hidden) closeGallery(); });
+for (const b of document.querySelectorAll('[data-variant]')) b.onclick = () => setVariant(b.dataset.variant);
+$('tDoor').onclick = () => { doorOpen = !doorOpen; $('tDoor').setAttribute('aria-pressed', doorOpen); if (view !== 'out') setView('out'); invalidate(); };
+$('tDim').onclick = () => { dims = !dims; $('tDim').setAttribute('aria-pressed', dims); if (dims && view === 'inside') setView('out'); invalidate(); };
+$('tEve').onclick = () => { evening = !evening; $('tEve').setAttribute('aria-pressed', evening); light(); invalidate(); };
+COLORS.forEach(([name, hex], i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sw'; b.style.background = hex; b.title = name;
+  b.setAttribute('aria-label', 'Цвет стен: ' + name); b.setAttribute('aria-pressed', i === 0);
+  b.style.marginRight = '5px';
+  b.onclick = () => { color = i; for (const m of facade) m.color.set(hex); [...$('swatches').children].forEach((x, j) => x.setAttribute('aria-pressed', j === i)); invalidate(); };
+  $('swatches').append(b);
+});
+$('tCopy').onclick = async () => {
+  const text = `Блок-модуль: ${TEXT[variant][0].toLowerCase()}, цвет стен: ${COLORS[color][0].toLowerCase()}.`;
+  try { await navigator.clipboard.writeText(text); $('capT').textContent = 'Скопировано'; }
+  catch (e) { $('capT').textContent = 'Ваш выбор'; }
+  $('capB').textContent = text;
+};
+
+/* размеры */
+const DIMS = [
+  {a:V(-3.03,.02,1.75), b:V(3.03,.02,1.75), text:'6,06 м'},
+  {a:V(3.55,.02,1.22), b:V(3.55,.02,-1.22), text:'2,44 м'},
+  {a:V(-3.5,0,1.22), b:V(-3.5,2.9,1.22), text:'2,90 м'},
+];
+const dimGroup = new THREE.Group(); scene.add(dimGroup);
+for (const d of DIMS) {
+  const dir = d.b.clone().sub(d.a), len = dir.length();
+  const mat = new THREE.MeshBasicMaterial({color:0xffffff, toneMapped:false});
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,len,8), mat);
+  rod.position.copy(d.a).addScaledVector(dir,.5); rod.quaternion.setFromUnitVectors(V(0,1,0), dir.clone().normalize()); dimGroup.add(rod);
+  for (const p of [d.a, d.b]) { const dot = new THREE.Mesh(new THREE.SphereGeometry(.04,10,8), mat); dot.position.copy(p); dimGroup.add(dot); }
+  d.el = document.createElement('div'); d.el.className = 'dim'; d.el.textContent = d.text; d.el.hidden = true; document.body.append(d.el);
+}
+const proj = V(0,0,0);
+function placeDims() {
+  const on = dims && view !== 'inside';
+  dimGroup.visible = on;
+  for (const d of DIMS) {
+    proj.copy(d.a).lerp(d.b, .5).project(camera);
+    d.el.hidden = !on || proj.z > 1 || Math.abs(proj.x) > 1 || Math.abs(proj.y) > 1;
+    d.el.style.left = (proj.x+1)/2*innerWidth + 'px'; d.el.style.top = (1-proj.y)/2*innerHeight + 'px';
+  }
+}
+
+/* мягкие тени в углах: только на компьютере */
+let composer = null, ao = null;
+if (!phone) {
+  const target = new THREE.WebGLRenderTarget(innerWidth, innerHeight, {type:THREE.HalfFloatType, samples:4});
+  composer = new EffectComposer(renderer, target);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.addPass(new RenderPass(scene, camera));
+  ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+  ao.updateGtaoMaterial({radius:.35, distanceExponent:1.4, thickness:.6, scale:1.1, samples:12});
+  ao.updatePdMaterial({lumaPhi:10, depthPhi:2, normalPhi:3, radius:5, rings:2, samples:12});
+  composer.addPass(ao);
+  composer.addPass(new OutputPass());
+}
+
+/* рисуем только когда что-то меняется: не греет телефон */
+let dirty = 60;
+function invalidate() { dirty = 60; }
+controls.addEventListener('change', () => dirty = Math.max(dirty, 3));
+renderer.domElement.addEventListener('pointerdown', () => { camGoal = null; invalidate(); });
+renderer.domElement.addEventListener('wheel', () => { camGoal = null; invalidate(); }, {passive:true});
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  composer && composer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth/innerHeight;
+  camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight*(camera.aspect < .8 ? .07 : .06), innerWidth, innerHeight);
+  setView(view, true);
+}
+addEventListener('resize', resize);
+
+const clock = new THREE.Clock();
+function frame(dt) {
+  if (camGoal) {
+    const k = 1 - Math.pow(.02, dt);
+    camera.position.lerp(camGoal.pos, k); controls.target.lerp(camGoal.t, k);
+    if (camera.position.distanceTo(camGoal.pos) < .02) camGoal = null;
+    invalidate();
+  }
+  if (door) {
+    const want = doorOpen ? 1 : 0;
+    if (Math.abs(want - doorK) > .001) { doorK += (want - doorK) * Math.min(1, dt*5); door.rotation.y = doorK * 1.75; invalidate(); }
+  }
+  controls.update();
+  if (dirty > 0) {
+    dirty--;
+    placeDims();
+    if (composer) composer.render(); else renderer.render(scene, camera);
+  }
+}
+renderer.setAnimationLoop(() => frame(Math.min(clock.getDelta(), .1)));
+
+caption(); light(); resize();
+
+new GLTFLoader().load('modul.glb', gltf => {
+  const model = gltf.scene;
+  scene.add(model);
+  model.updateMatrixWorld(true);
+  model.traverse(m => {
+    if (!m.isMesh) return;
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    for (const mat of mats) {
+      if (mat.map) mat.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      if (mat.name === 'Facade' && !facade.includes(mat)) facade.push(mat);
+      if (mat.transparent) mat.depthWrite = false;
+    }
+    const glassy = mats.some(x => x.transparent);
+    m.castShadow = !glassy; m.receiveShadow = true;
+  });
+  const names = ['shell','roof','ground','wall_front','wall_back','wall_left','wall_right','door_leaf','floor_wood','floor_wet','var_office','var_living','var_sanitary','frost_front','frost_left'];
+  for (const n of names) parts[n] = model.getObjectByName(n) || null;
+  const missing = ['roof','wall_front','door_leaf','var_office','var_living','var_sanitary','floor_wood','floor_wet','ground'].filter(n => !parts[n]);
+  if (missing.length) throw new Error('нет частей: ' + missing.join(', '));
+  const h = parts.door_leaf.userData.hinge;           /* координаты Blender: x, y, z */
+  door = new THREE.Group(); door.position.set(h[0], 0, -h[1]); scene.add(door); door.updateMatrixWorld();
+  door.attach(parts.door_leaf);
+  ready = true;
+  $('load').hidden = true;
+  setView(view, true);
+  window.__ready = true;
+}, e => { if (e.total) $('load').textContent = `Загружаю 3D-модель… ${Math.round(e.loaded/e.total*100)}%`; },
+err => { console.error(err); $('load').textContent = 'Не удалось загрузить модель. Обновите страницу.'; });
+
+</script>
+</body>
+</html>
