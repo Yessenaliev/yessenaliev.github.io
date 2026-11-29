@@ -122,6 +122,15 @@ textarea:focus{outline:0;border-color:var(--ac)}
 .sk{border:1.5px solid var(--line);border-radius:12px;padding:9px;text-align:center}.sk.eq{border-color:var(--ac)}
 .sk .av{margin:0 auto 6px}.sk b{font-size:12.5px;display:block}.sk small{color:var(--mu);font-size:11px;display:block;margin-bottom:5px}
 @media(max-width:860px){main{flex-direction:column}#stage{flex:none;height:56vh}aside{width:auto;flex:1;border-left:0;border-top:1px solid var(--line)}.demo{display:none}#bar .hint{display:none}.b{padding:8px 10px;font-size:12px}}
+/* узкий экран: шапка не выходит за край */
+@media (max-width:480px){
+  header{gap:7px;padding:0 10px}
+  #roleChip{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;display:block;line-height:1.5;min-height:38px;padding:8px 10px}
+  #helpBtn{font-size:0;min-width:38px;min-height:38px;justify-content:center;flex:none}
+  #helpBtn:before{content:"?";font-size:15px}
+  .clock{flex:none;margin-left:auto}
+  #bTour,#bOrbit,#bCams,#bTables,#bStaff{min-height:40px}
+}
 </style>
 </head>
 <body>

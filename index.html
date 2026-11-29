@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yessenaliev.github.io/">
 <meta property="og:title" content="Dias Yessenaliev — сайты, прототипы и 3D-демо для бизнеса">
-<meta property="og:description" content="Корпоративные сайты, кликабельные прототипы продуктов и 3D-демо для компаний Казахстана и СНГ. Шесть работ, которые можно открыть и пощёлкать.">
+<meta property="og:description" content="Корпоративные сайты, кликабельные прототипы продуктов и 3D-демо для компаний Казахстана и СНГ. Семь работ, которые можно открыть и пощёлкать.">
 <meta property="og:image" content="https://yessenaliev.github.io/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://yessenaliev.github.io/">
@@ -90,8 +90,11 @@ nav a.nl:hover{color:var(--ink);background:var(--glass)}
 .hero{position:relative;overflow-x:clip;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:110px 0 0}
 .hero-in{width:100%;will-change:transform,opacity;transform-origin:50% 0}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:7px 14px}
+.tops{display:flex;flex-wrap:wrap;gap:10px}
+.eyebrow.jump{color:var(--ink);font-weight:600;border-color:rgba(93,242,182,.6);background:rgba(93,242,182,.12);transition:background .3s,border-color .3s}
+.eyebrow.jump:hover{background:rgba(93,242,182,.24);border-color:var(--acc)}
 .eyebrow i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--acc);animation:pulse 2.4s infinite}
-.h1{font:600 clamp(28px,5.9vw,78px)/1.05 var(--display);letter-spacing:-.035em;margin:26px 0 30px}
+.h1{font:600 clamp(28px,min(5.9vw,9.4vh),78px)/1.05 var(--display);letter-spacing:-.035em;margin:26px 0 30px}
 .h1>span{display:block}
 .ln{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
 .ln>i{display:block;font-style:normal;animation:lineUp 1.1s var(--ease) both;animation-delay:calc(.8s + var(--i,0)*.1s)}
@@ -157,17 +160,43 @@ h2{font:600 clamp(26px,4.5vw,58px)/1.06 var(--display);letter-spacing:-.035em;ma
 .card .pic{flex:none;width:calc(100% + 56px);max-width:none;height:auto;margin:-28px -28px 24px;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--line)}
 .card .pic~.num{margin-bottom:14px}
 
-/* работы: карточки наезжают друг на друга */
-.stack{position:relative}
-.proj{position:sticky;top:calc(84px + var(--n)*14px);margin-bottom:26px}
-.stack.nostick .proj{position:relative;top:auto}
-.proj-in{position:relative;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(22px,3.4vw,52px);align-items:center;border:1px solid var(--line);border-radius:28px;padding:clamp(18px,2.6vw,36px);background:linear-gradient(180deg,#121a17,#0b100e);box-shadow:0 -24px 60px -30px rgba(0,0,0,.9);transform-origin:50% 0;will-change:transform}
-.proj-in::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#050706;opacity:var(--dim,0);pointer-events:none}
-.proj .meta{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+/* демо и работы: все названия на виду, выбранная работа крупно */
+.btn.try{border-color:rgba(93,242,182,.55);background:rgba(93,242,182,.09)}
+.btn.try:hover{border-color:var(--acc);background:rgba(93,242,182,.18)}
+.btn.try i,.go i,.tab i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--acc);animation:pulse 2.4s infinite}
+.btn.try:hover .arr{transform:translateY(4px)}
+section#work{padding-top:clamp(40px,6vh,80px)}
+#work .sec-head{margin-bottom:clamp(18px,3vh,32px);grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr)}
+#work .sec-head .sub{font-size:15.5px}
+#work h2{font-size:clamp(25px,2.75vw,38px)}
+#work .idx{margin-bottom:12px}
+.show{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:clamp(14px,1.8vw,24px);align-items:start}
+.tabs{display:grid;gap:7px}
+.tab{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:15px;padding:11px 15px;background:var(--glass);transition:background .3s,border-color .3s,transform .4s var(--ease)}
+.tab b{font-weight:600;font-size:15.5px;line-height:1.25}
+.tab small{grid-column:1;font-size:12.5px;line-height:1.3;color:var(--mute)}
+.tab i{grid-column:2;grid-row:1/span 2;opacity:0;animation:none}
+.tab:hover{border-color:rgba(93,242,182,.4);transform:translateX(3px)}
+.tab[aria-selected=true]{border-color:var(--acc);background:linear-gradient(100deg,rgba(93,242,182,.2),rgba(121,199,255,.07))}
+.tab[aria-selected=true] i{opacity:1;animation:pulse 2.4s infinite}
+.stack{position:relative;min-width:0}
+.js .stack .proj:not(.on){display:none}
+html:not(.js) .tabs{display:none}
+html:not(.js) .show{grid-template-columns:1fr}
+html:not(.js) .proj{margin-bottom:22px}
+.proj.on .proj-in{animation:swap .6s var(--ease) both}
+@keyframes swap{from{opacity:0;transform:translateY(16px) scale(.985)}}
+.proj-in{position:relative;display:flex;flex-direction:column;gap:18px;border:1px solid var(--line);border-radius:24px;padding:clamp(12px,1.4vw,18px);background:linear-gradient(180deg,#121a17,#0b100e)}
+.proj-in>.shot{order:-1}
+.proj-in>div{padding:0 6px 4px}
+.go{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:9px;border-radius:999px;padding:10px 17px;font-weight:600;font-size:14.5px;line-height:1.2;background:rgba(7,10,9,.86);border:1px solid rgba(93,242,182,.6);transition:background .3s,color .3s}
+.shot:hover .go{background:var(--acc);color:var(--acc-ink)}
+.shot:hover .go i{background:var(--acc-ink)}
+.proj .meta{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
 .proj .no{font:500 13px/1 var(--display);color:var(--acc)}
 .badge{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--mute)}
-.proj h3{font:600 clamp(19px,2.5vw,34px)/1.12 var(--display);letter-spacing:-.035em;margin:0 0 14px;text-wrap:balance}
-.proj p{margin:0 0 24px;color:var(--mute);font-size:clamp(15.5px,1.25vw,17px)}
+.proj h3{font:600 clamp(18px,1.9vw,25px)/1.18 var(--display);letter-spacing:-.03em;margin:0 0 8px;text-wrap:balance}
+.proj p{margin:0 0 14px;color:var(--mute);font-size:15.5px;line-height:1.55;max-width:84ch}
 .links{display:flex;flex-wrap:wrap;gap:10px}
 .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-weight:600;font-size:15px;background:var(--glass);transition:background .3s,border-color .3s,color .3s}
 .pill:first-child{background:var(--ink);color:#07100c;border-color:var(--ink)}
@@ -177,9 +206,9 @@ h2{font:600 clamp(26px,4.5vw,58px)/1.06 var(--display);letter-spacing:-.035em;ma
 .shot{position:relative;display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0a0f0d}
 .shot .chrome{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
 .shot .chrome i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
-.shot .im{overflow:hidden;aspect-ratio:16/10}
-.shot img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.2s var(--ease);will-change:transform}
-.shot:hover img{transform:scale(1.11)}
+.shot .im{position:relative;overflow:hidden;height:clamp(230px,calc(100svh - 440px),470px)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:transform 1.2s var(--ease)}
+.shot:hover img{transform:scale(1.04)}
 
 /* процесс */
 .steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;padding-top:38px}
@@ -243,16 +272,21 @@ html[lang=en] [data-ru]{display:none!important}
   .h1{font-size:clamp(31px,9vw,58px);animation:fadeUp 1s var(--ease) .85s both}
   .ln{display:inline;overflow:visible;padding:0;margin:0}
   .ln>i{display:inline;animation:none}
-  .sec-head{grid-template-columns:1fr}
+  .sec-head,#work .sec-head{grid-template-columns:1fr}
   .grid{grid-template-columns:1fr}
   .card .num{margin-bottom:22px}
   .facts{grid-template-columns:1fr}
   .fact,.fact+.fact{padding:20px 0;border-left:0}
   .fact+.fact{border-top:1px solid var(--line)}
-  .proj{top:calc(74px + var(--n)*10px);margin-bottom:18px}
-  .proj-in{grid-template-columns:1fr;border-radius:22px}
-  .proj-in .shot{order:-1}
-  .proj p{margin-bottom:18px}
+  .show{grid-template-columns:1fr}
+  .tabs{display:flex;flex-wrap:wrap}
+  .tab{display:block;padding:9px 13px;border-radius:999px}
+  .tab b{font-size:13.5px}
+  .tab small,.tab i{display:none}
+  .tab:hover{transform:none}
+  .proj-in{border-radius:20px;gap:14px}
+  .shot .im{height:auto;aspect-ratio:16/10}
+  .go{left:10px;bottom:10px;padding:8px 13px;font-size:13px}
   .steps{grid-template-columns:1fr;gap:30px;padding:0 0 0 34px}
   .rail{right:auto;bottom:0;width:2px;height:auto;left:6px}
   .rail i{transform-origin:50% 0;transform:scaleY(var(--p,0));background:linear-gradient(180deg,var(--acc),var(--acc2))}
@@ -260,7 +294,66 @@ html[lang=en] [data-ru]{display:none!important}
   .vbar .vt{display:none}
   .vbar{justify-content:space-between}
 }
+/* телефон: все семь работ списком с картинками, одно касание открывает работу */
+@media (max-width:700px){
+  .hero{padding-top:82px;min-height:0}
+  .tops{gap:7px}
+  .eyebrow{font-size:13px;padding:6px 12px}
+  .eyebrow.jump{display:none}
+  .h1{font-size:clamp(28px,8.3vw,44px);margin:18px 0 16px}
+  .hero-row{gap:18px}
+  .lead{font-size:15px;line-height:1.5}
+  .hero .btns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .hero .btns .btn{justify-content:center;padding:14px 8px;font-size:14px;gap:7px}
+  .hero .btns .btn.try{order:-1;grid-column:1/-1;font-size:16px;padding:16px;background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+  .hero .btns .btn.try i{background:var(--acc-ink);animation:none}
+  .hero .btns .btn.primary{background:var(--glass);color:var(--ink);border-color:rgba(93,242,182,.55);box-shadow:none}
+  .hero .btns .btn:not(.try) .arr{display:none}
+  .reel{margin-top:28px}
+  section#work{padding-top:44px}
+  #work .sec-head{margin-bottom:16px;gap:10px}
+  #work .sec-head .sub{font-size:14.5px}
+  .show{display:block}
+  .tabs{display:none}
+  .js .stack .proj,.js .stack .proj:not(.on),.stack .proj{display:block;margin:0 0 10px}
+  .proj.on .proj-in{animation:none}
+  .proj-in{display:grid;grid-template-columns:clamp(92px,28vw,124px) minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:18px;transition:border-color .2s,transform .2s}
+  .proj-in:active{border-color:var(--acc);transform:scale(.985)}
+  /* position:static нужен, чтобы зона нажатия растянулась на всю карточку */
+  .proj-in>.shot{position:static;order:-1;border-radius:11px}
+  /* касание в любом месте карточки открывает работу */
+  .proj-in>.shot::after{content:"";position:absolute;inset:0;z-index:1;border-radius:18px}
+  .shot .chrome,.shot .go{display:none}
+  .shot .im{height:auto;aspect-ratio:1/1}
+  .shot img,.shot:hover img{transform:none}
+  #p0 .shot img{object-position:14% 50%}#p1 .shot img{object-position:30% 20%}#p2 .shot img{object-position:22% 30%}
+  #p3 .shot img{object-position:30% 50%}#p4 .shot img{object-position:38% 50%}#p6 .shot img{object-position:62% 45%}
+  .proj-in>div{padding:0;min-width:0}
+  .proj .meta{gap:8px;margin-bottom:6px;flex-wrap:nowrap}
+  .proj .no{display:none}
+  .badge{font-size:12px;line-height:1.3;padding:3px 9px}
+  .proj .links{gap:6px 14px;align-items:center;margin-top:9px}
+  .proj .links::before{content:"Открыть ↗";white-space:nowrap;font-size:14px;font-weight:700;color:var(--acc)}
+  html[lang=en] .proj .links::before{content:"Open ↗"}
+  .proj h3{font-size:15px;line-height:1.28;letter-spacing:-.015em;margin:0 0 5px}
+  .proj p{font-size:13.5px;line-height:1.42;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .proj .links .pill:first-child{display:none}
+  .proj .links .pill{position:relative;z-index:2;min-height:42px;padding:9px 14px;font-size:13.5px}
+}
+/* палец: крупные зоны нажатия и меньше нагрузки на телефон */
+@media (max-width:900px){
+  .grain{display:none}
+  .logo{padding:13px 0}
+  .card .more{display:inline-block;padding:7px 0}
+  .top .btn,.lang{min-height:42px;min-width:44px;justify-content:center}
+  footer .fl{gap:8px 22px}
+  footer .fl a{display:inline-block;padding:11px 0}
+}
+/* пока открыта работа, фон портфолио замирает и не отнимает ресурсы у 3D */
+html.locked .reel-track,html.locked .mq-track,html.locked main *{animation-play-state:paused!important}
+html.locked .aura,html.locked .grain{visibility:hidden}
 @media (max-width:420px){.logo{font-size:12.5px}.top .btn{padding:8px 13px}.btns .btn{flex:1 1 auto;justify-content:center}}
+@media (max-width:359px){.hero .btns{grid-template-columns:1fr!important}}
 @media (hover:none){.cur{display:none}}
 @media (prefers-reduced-motion:reduce){
   .intro{display:none}
@@ -281,8 +374,8 @@ html[lang=en] [data-ru]{display:none!important}
   <div class="wrap">
     <a class="logo" href="#home" aria-label="Dias Yessenaliev"><i></i><span>Dias Yessenaliev</span></a>
     <nav>
+      <a class="nl" href="#work"><span data-ru>Демо</span><span data-en>Demos</span></a>
       <a class="nl" href="#services"><span data-ru>Услуги</span><span data-en>Services</span></a>
-      <a class="nl" href="#work"><span data-ru>Работы</span><span data-en>Work</span></a>
       <a class="nl" href="#process"><span data-ru>Процесс</span><span data-en>Process</span></a>
       <button class="lang" id="lang" type="button" aria-label="Switch language">EN</button>
       <a class="btn primary" href="https://t.me/Dias10101" target="_blank" rel="noopener"><span data-ru>Написать</span><span data-en>Message me</span></a>
@@ -293,7 +386,10 @@ html[lang=en] [data-ru]{display:none!important}
 <main>
 <div class="hero" id="home">
   <div class="wrap hero-in" id="heroIn">
-    <span class="eyebrow fu" style="--i:-2"><i></i><span data-ru>Открыт для проектов · Казахстан и СНГ</span><span data-en>Open for projects · Kazakhstan and CIS</span></span>
+    <div class="tops fu" style="--i:-2">
+      <span class="eyebrow"><i></i><span data-ru>Открыт для проектов · Казахстан и СНГ</span><span data-en>Open for projects · Kazakhstan and CIS</span></span>
+      <a class="eyebrow jump" href="#work"><i></i><span data-ru>7 работ можно открыть прямо сейчас ↓</span><span data-en>7 projects you can open right now ↓</span></a>
+    </div>
     <h1 class="h1">
       <span data-ru><span class="ln" style="--i:0"><i>Сайты, прототипы</i></span> <span class="ln" style="--i:1"><i>и 3D-демо, которые</i></span> <span class="ln" style="--i:2"><i>продают <em>ваш продукт</em></i></span></span>
       <span data-en><span class="ln" style="--i:0"><i>Websites, prototypes</i></span> <span class="ln" style="--i:1"><i>and 3D demos that</i></span> <span class="ln" style="--i:2"><i>sell <em>your product</em></i></span></span>
@@ -303,7 +399,7 @@ html[lang=en] [data-ru]{display:none!important}
       <div class="btns fu" style="--i:1">
         <a class="btn primary mag" href="https://t.me/Dias10101" target="_blank" rel="noopener"><span data-ru>Написать в Telegram</span><span data-en>Message on Telegram</span><span class="arr">↗</span></a>
         <a class="btn mag" href="https://wa.me/77753219818" target="_blank" rel="noopener">WhatsApp<span class="arr">↗</span></a>
-        <a class="tl" href="#work"><span data-ru>Смотреть работы</span><span data-en>See the work</span><span class="arr">↓</span></a>
+        <a class="btn try" href="#work"><i></i><span data-ru>Попробовать демо</span><span data-en>Try the demos</span><span class="arr">↓</span></a>
       </div>
     </div>
   </div>
@@ -317,6 +413,94 @@ html[lang=en] [data-ru]{display:none!important}
   </div>
 </div>
 
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <div data-r>
+        <div class="idx"><b>01</b><span data-ru>Демо и работы</span><span data-en>Demos and work</span></div>
+        <h2><span data-ru>Откройте и попробуйте сами</span><span data-en>Open them and try for yourself</span></h2>
+      </div>
+      <p class="sub" data-r style="--d:.1s"><span data-ru>Семь работ открываются прямо здесь, поверх страницы: скачивать и регистрироваться не нужно. В демо-версиях данные условные.</span><span data-en>Seven projects open right here, on top of the page: nothing to download, no sign-up. Demo versions use sample data.</span></p>
+    </div>
+    <div class="show">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Демо и работы"></div>
+      <div class="stack" id="stack">
+
+      <article class="proj" id="p0" data-tab-ru="Филнет-Казахстан" data-tab-en="Filnet-Kazakhstan"><div class="proj-in">
+        <div>
+          <div class="meta"><span class="no">01 / 07</span><span class="badge"><span data-ru>Корпоративный сайт</span><span data-en>Company website</span></span></div>
+          <h3><span data-ru>Филнет-Казахстан, генеральный подрядчик</span><span data-en>Filnet-Kazakhstan, general contractor</span></h3>
+          <p><span data-ru>Сайт на казахском и русском: видео на первом экране, услуги по этапам стройки и раздел Open Book с отчётом «план и факт» для заказчика.</span><span data-en>A Kazakh and Russian website: video on the first screen, services by construction stage, and an Open Book section with a plan-vs-actual report for the client.</span></p>
+          <div class="links"><a class="pill" data-view href="https://yessenaliev.github.io/filnet-site/" target="_blank" rel="noopener"><span data-ru>Открыть сайт</span><span data-en>Open site</span><span class="arr">↗</span></a></div>
+        </div>
+        <a class="shot" data-view href="https://yessenaliev.github.io/filnet-site/" target="_blank" rel="noopener" aria-label="Филнет-Казахстан"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/filnet.jpg" alt="Сайт Филнет-Казахстан" loading="lazy" width="960" height="600"><span class="go"><i></i><span data-ru>Нажмите, чтобы открыть</span><span data-en>Click to open</span></span></div></a>
+      </div></article>
+
+      <article class="proj" id="p1" data-tab-ru="AIQurylys" data-tab-en="AIQurylys"><div class="proj-in">
+        <div>
+          <div class="meta"><span class="no">02 / 07</span><span class="badge"><span data-ru>Лендинг и прототип кабинета</span><span data-en>Landing page and dashboard prototype</span></span></div>
+          <h3><span data-ru>AIQurylys, сметы и себестоимость для подрядчиков</span><span data-en>AIQurylys, cost estimating for contractors</span></h3>
+          <p><span data-ru>Лендинг показывает продукт глазами семи ролей, от директора до прораба. Кликабельный кабинет с демо-данными: расчёты, проекты, тендеры, документы и финансы.</span><span data-en>The landing page shows the product through seven roles, from director to foreman. A clickable dashboard with demo data covers estimates, projects, tenders, documents and finance.</span></p>
+          <div class="links"><a class="pill" data-view href="https://yessenaliev.github.io/aiqurylys/proto-v02/app/" target="_blank" rel="noopener"><span data-ru>Кабинет</span><span data-en>Dashboard</span><span class="arr">↗</span></a><a class="pill" data-view href="https://yessenaliev.github.io/aiqurylys/" target="_blank" rel="noopener"><span data-ru>Лендинг</span><span data-en>Landing</span><span class="arr">↗</span></a></div>
+        </div>
+        <a class="shot" data-view href="https://yessenaliev.github.io/aiqurylys/proto-v02/app/" target="_blank" rel="noopener" aria-label="AIQurylys"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/aiq-cabinet.jpg" alt="Прототип кабинета AIQurylys" loading="lazy" width="960" height="600"><span class="go"><i></i><span data-ru>Нажмите, чтобы открыть</span><span data-en>Click to open</span></span></div></a>
+      </div></article>
+
+      <article class="proj" id="p2" data-tab-ru="Bratish, услуги" data-tab-en="Bratish, home services"><div class="proj-in">
+        <div>
+          <div class="meta"><span class="no">03 / 07</span><span class="badge"><span data-ru>Прототип приложения</span><span data-en>App prototype</span></span></div>
+          <h3><span data-ru>Bratish, бытовые услуги в Астане</span><span data-en>Bratish, home services in Astana</span></h3>
+          <p><span data-ru>Кликабельный прототип мобильного приложения: уборка, вынос мусора и поручения. Два режима, клиент и исполнитель, три визуальных стиля, оплата, допуск по QR, обучение и рейтинг исполнителей.</span><span data-en>A clickable mobile app prototype for cleaning, trash pickup and errands. Two modes, client and worker, three visual styles, payments, QR access cards, training and worker ratings.</span></p>
+          <div class="links"><a class="pill" data-view href="demo/bratish/" target="_blank" rel="noopener"><span data-ru>Открыть прототип</span><span data-en>Open prototype</span><span class="arr">↗</span></a></div>
+        </div>
+        <a class="shot" data-view href="demo/bratish/" target="_blank" rel="noopener" aria-label="Bratish"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/bratish.jpg" alt="Прототип приложения Bratish" loading="lazy" width="960" height="600"><span class="go"><i></i><span data-ru>Нажмите, чтобы открыть</span><span data-en>Click to open</span></span></div></a>
+      </div></article>
+
+      <article class="proj" id="p3" data-tab-ru="GreenTech, гидроферма" data-tab-en="GreenTech, hydroponics"><div class="proj-in">
+        <div>
+          <div class="meta"><span class="no">04 / 07</span><span class="badge"><span data-ru>3D-демо</span><span data-en>3D demo</span></span></div>
+          <h3><span data-ru>GreenTech, гидроферма</span><span data-en>GreenTech, hydroponic farm</span></h3>
+          <p><span data-ru>Трёхмерная ферма в браузере: помещения, задачи по ролям, датчики, путь салата от семени до упаковки и экономика с пересчётом.</span><span data-en>A 3D farm in the browser: rooms, tasks per role, sensors, the path of a lettuce from seed to pack, and live economics.</span></p>
+          <div class="links"><a class="pill" data-view href="demo/greentech/" target="_blank" rel="noopener"><span data-ru>Открыть демо</span><span data-en>Open demo</span><span class="arr">↗</span></a><a class="pill" data-view href="demo/greentech/#show" target="_blank" rel="noopener"><span data-ru>Показ за 2 минуты</span><span data-en>2-minute tour</span><span class="arr">↗</span></a></div>
+        </div>
+        <a class="shot" data-view href="demo/greentech/" target="_blank" rel="noopener" aria-label="GreenTech"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/greentech.jpg" alt="3D-демо гидрофермы GreenTech" loading="lazy" width="960" height="600"><span class="go"><i></i><span data-ru>Нажмите, чтобы открыть</span><span data-en>Click to open</span></span></div></a>
+      </div></article>
+
+      <article class="proj" id="p4" data-tab-ru="RestoTwin, ресторан" data-tab-en="RestoTwin, restaurant"><div class="proj-in">
+        <div>
+          <div class="meta"><span class="no">05 / 07</span><span class="badge"><span data-ru>3D-демо</span><span data-en>3D demo</span></span></div>
+          <h3><span data-ru>RestoTwin, цифровая модель ресторана</span><span data-en>RestoTwin, a digital model of a restaurant</span></h3>
+          <p><span data-ru>Живая модель зала: гости садятся, заказы уходят на кухню, таймеры показывают опоздания. У каждой роли, от собственника до официанта, свои задачи и показатели.</span><span data-en>A live model of the floor: guests are seated, orders go to the kitchen, timers flag delays. Each role, from owner to waiter, sees its own tasks and metrics.</span></p>
+          <div class="links"><a class="pill" data-view href="demo/restotwin/" target="_blank" rel="noopener"><span data-ru>Открыть демо</span><span data-en>Open demo</span><span class="arr">↗</span></a></div>
+        </div>
+        <a class="shot" data-view href="demo/restotwin/" target="_blank" rel="noopener" aria-label="RestoTwin"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/restotwin.jpg" alt="3D-модель ресторана RestoTwin" loading="lazy" width="960" height="600"><span class="go"><i></i><span data-ru>Нажмите, чтобы открыть</span><span data-en>Click to open</span></span></div></a>
+      </div></article>
+
+      <article class="proj" id="p5" data-tab-ru="Блок-модуль" data-tab-en="Modular building"><div class="proj-in">
+        <div>
+          <div class="meta"><span class="no">06 / 07</span><span class="badge"><span data-ru>3D-показ изделия</span><span data-en>Product 3D</span></span></div>
+          <h3><span data-ru>Блок-модуль, 3D-показ изделия</span><span data-en>Modular building, product 3D</span></h3>
+          <p><span data-ru>Пример для производителей: три планировки, вид без крыши, план и вид изнутри, дверь, размеры, вечерний свет и цвет стен. Без марки и заказчика, размеры и комплектация условные.</span><span data-en>A sample for manufacturers: three layouts, roof-off, plan and inside views, door, dimensions, evening light and wall colour. No brand or client; sizes and equipment are illustrative.</span></p>
+          <div class="links"><a class="pill" data-view href="demo/modul/" target="_blank" rel="noopener"><span data-ru>Открыть 3D</span><span data-en>Open 3D</span><span class="arr">↗</span></a></div>
+        </div>
+        <a class="shot" data-view href="demo/modul/" target="_blank" rel="noopener" aria-label="Блок-модуль в 3D"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="demo/modul/preview.jpg" alt="3D-модель блок-модуля" loading="lazy" width="1200" height="750"><span class="go"><i></i><span data-ru>Нажмите, чтобы открыть</span><span data-en>Click to open</span></span></div></a>
+      </div></article>
+
+      <article class="proj" id="p6" data-tab-ru="AveTech, нанороботы" data-tab-en="AveTech, nanobots"><div class="proj-in">
+        <div>
+          <div class="meta"><span class="no">07 / 07</span><span class="badge"><span data-ru>Пример лендинга</span><span data-en>Landing page sample</span></span></div>
+          <h3><span data-ru>AveTech, лендинг с живым организмом из нанороботов</span><span data-en>AveTech, a landing page with a living nanobot organism</span></h3>
+          <p><span data-ru>При прокрутке тысячи частиц перестраиваются в новые формы и тянутся к услугам, а в конце складываются в слово, которое вы печатаете. Черновик на согласовании: приём заявок не подключён, пока только на русском.</span><span data-en>As you scroll, thousands of particles rebuild into new shapes and reach out to the services, and at the end they spell the word you type. A draft awaiting approval: the request form is not connected; the page is in Russian only.</span></p>
+          <div class="links"><a class="pill" data-view href="https://yessenaliev.github.io/avetech-demo/" target="_blank" rel="noopener"><span data-ru>Открыть пример</span><span data-en>Open sample</span><span class="arr">↗</span></a></div>
+        </div>
+        <a class="shot" data-view href="https://yessenaliev.github.io/avetech-demo/" target="_blank" rel="noopener" aria-label="AveTech"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/nanolanding.jpg" alt="Лендинг с организмом из нанороботов" loading="lazy" width="960" height="600"><span class="go"><i></i><span data-ru>Нажмите, чтобы открыть</span><span data-en>Click to open</span></span></div></a>
+      </div></article>
+
+    </div>
+    </div>
+  </div>
+</section>
+
 <div class="wrap">
   <div class="facts">
     <div class="fact" data-r><b>3–5 <span data-ru>дней</span><span data-en>days</span></b><span><span data-ru>до первой рабочей версии</span><span data-en>to the first working version</span></span></div>
@@ -329,7 +513,7 @@ html[lang=en] [data-ru]{display:none!important}
   <div class="wrap">
     <div class="sec-head">
       <div data-r>
-        <div class="idx"><b>01</b><span data-ru>Услуги и цены</span><span data-en>Services and pricing</span></div>
+        <div class="idx"><b>02</b><span data-ru>Услуги и цены</span><span data-en>Services and pricing</span></div>
         <h2><span data-ru>Три продукта с понятным результатом</span><span data-en>Three products with a clear outcome</span></h2>
       </div>
       <p class="sub" data-r style="--d:.1s"><span data-ru>Точную цену называю после короткого брифа. Она фиксируется в договоре и не растёт по ходу работы.</span><span data-en>You get an exact quote after a short brief. It is fixed in the contract and does not grow along the way.</span></p>
@@ -465,91 +649,6 @@ html[lang=en] [data-ru]{display:none!important}
   </div>
 </section>
 
-<section id="work">
-  <div class="wrap">
-    <div class="sec-head">
-      <div data-r>
-        <div class="idx"><b>02</b><span data-ru>Работы</span><span data-en>Work</span></div>
-        <h2><span data-ru>Семь проектов, которые можно пощёлкать</span><span data-en>Seven projects you can click through</span></h2>
-      </div>
-      <p class="sub" data-r style="--d:.1s"><span data-ru>Каждая работа открывается прямо здесь, поверх страницы. В демо-версиях данные условные.</span><span data-en>Each project opens right here, on top of the page. Demo versions use sample data.</span></p>
-    </div>
-    <div class="stack" id="stack">
-
-      <article class="proj" style="--n:0"><div class="proj-in">
-        <div>
-          <div class="meta"><span class="no">01 / 07</span><span class="badge"><span data-ru>Корпоративный сайт</span><span data-en>Company website</span></span></div>
-          <h3><span data-ru>Филнет-Казахстан, генеральный подрядчик</span><span data-en>Filnet-Kazakhstan, general contractor</span></h3>
-          <p><span data-ru>Сайт на казахском и русском: видео на первом экране, услуги по этапам стройки и раздел Open Book с отчётом «план и факт» для заказчика.</span><span data-en>A Kazakh and Russian website: video on the first screen, services by construction stage, and an Open Book section with a plan-vs-actual report for the client.</span></p>
-          <div class="links"><a class="pill" data-view href="https://yessenaliev.github.io/filnet-site/" target="_blank" rel="noopener"><span data-ru>Открыть сайт</span><span data-en>Open site</span><span class="arr">↗</span></a></div>
-        </div>
-        <a class="shot" data-view href="https://yessenaliev.github.io/filnet-site/" target="_blank" rel="noopener" aria-label="Филнет-Казахстан"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/filnet.jpg" alt="Сайт Филнет-Казахстан" loading="lazy" width="960" height="600"></div></a>
-      </div></article>
-
-      <article class="proj" style="--n:1"><div class="proj-in">
-        <div>
-          <div class="meta"><span class="no">02 / 07</span><span class="badge"><span data-ru>Лендинг и прототип кабинета</span><span data-en>Landing page and dashboard prototype</span></span></div>
-          <h3><span data-ru>AIQurylys, сметы и себестоимость для подрядчиков</span><span data-en>AIQurylys, cost estimating for contractors</span></h3>
-          <p><span data-ru>Лендинг показывает продукт глазами семи ролей, от директора до прораба. Кликабельный кабинет с демо-данными: расчёты, проекты, тендеры, документы и финансы.</span><span data-en>The landing page shows the product through seven roles, from director to foreman. A clickable dashboard with demo data covers estimates, projects, tenders, documents and finance.</span></p>
-          <div class="links"><a class="pill" data-view href="https://yessenaliev.github.io/aiqurylys/proto-v02/app/" target="_blank" rel="noopener"><span data-ru>Кабинет</span><span data-en>Dashboard</span><span class="arr">↗</span></a><a class="pill" data-view href="https://yessenaliev.github.io/aiqurylys/" target="_blank" rel="noopener"><span data-ru>Лендинг</span><span data-en>Landing</span><span class="arr">↗</span></a></div>
-        </div>
-        <a class="shot" data-view href="https://yessenaliev.github.io/aiqurylys/proto-v02/app/" target="_blank" rel="noopener" aria-label="AIQurylys"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/aiq-cabinet.jpg" alt="Прототип кабинета AIQurylys" loading="lazy" width="960" height="600"></div></a>
-      </div></article>
-
-      <article class="proj" style="--n:2"><div class="proj-in">
-        <div>
-          <div class="meta"><span class="no">03 / 07</span><span class="badge"><span data-ru>Прототип приложения</span><span data-en>App prototype</span></span></div>
-          <h3><span data-ru>Bratish, бытовые услуги в Астане</span><span data-en>Bratish, home services in Astana</span></h3>
-          <p><span data-ru>Кликабельный прототип мобильного приложения: уборка, вынос мусора и поручения. Два режима, клиент и исполнитель, три визуальных стиля, оплата, допуск по QR, обучение и рейтинг исполнителей.</span><span data-en>A clickable mobile app prototype for cleaning, trash pickup and errands. Two modes, client and worker, three visual styles, payments, QR access cards, training and worker ratings.</span></p>
-          <div class="links"><a class="pill" data-view href="demo/bratish/" target="_blank" rel="noopener"><span data-ru>Открыть прототип</span><span data-en>Open prototype</span><span class="arr">↗</span></a></div>
-        </div>
-        <a class="shot" data-view href="demo/bratish/" target="_blank" rel="noopener" aria-label="Bratish"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/bratish.jpg" alt="Прототип приложения Bratish" loading="lazy" width="960" height="600"></div></a>
-      </div></article>
-
-      <article class="proj" style="--n:3"><div class="proj-in">
-        <div>
-          <div class="meta"><span class="no">04 / 07</span><span class="badge"><span data-ru>3D-демо</span><span data-en>3D demo</span></span></div>
-          <h3><span data-ru>GreenTech, гидроферма</span><span data-en>GreenTech, hydroponic farm</span></h3>
-          <p><span data-ru>Трёхмерная ферма в браузере: помещения, задачи по ролям, датчики, путь салата от семени до упаковки и экономика с пересчётом.</span><span data-en>A 3D farm in the browser: rooms, tasks per role, sensors, the path of a lettuce from seed to pack, and live economics.</span></p>
-          <div class="links"><a class="pill" data-view href="demo/greentech/" target="_blank" rel="noopener"><span data-ru>Открыть демо</span><span data-en>Open demo</span><span class="arr">↗</span></a><a class="pill" data-view href="demo/greentech/#show" target="_blank" rel="noopener"><span data-ru>Показ за 2 минуты</span><span data-en>2-minute tour</span><span class="arr">↗</span></a></div>
-        </div>
-        <a class="shot" data-view href="demo/greentech/" target="_blank" rel="noopener" aria-label="GreenTech"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/greentech.jpg" alt="3D-демо гидрофермы GreenTech" loading="lazy" width="960" height="600"></div></a>
-      </div></article>
-
-      <article class="proj" style="--n:4"><div class="proj-in">
-        <div>
-          <div class="meta"><span class="no">05 / 07</span><span class="badge"><span data-ru>3D-демо</span><span data-en>3D demo</span></span></div>
-          <h3><span data-ru>RestoTwin, цифровая модель ресторана</span><span data-en>RestoTwin, a digital model of a restaurant</span></h3>
-          <p><span data-ru>Живая модель зала: гости садятся, заказы уходят на кухню, таймеры показывают опоздания. У каждой роли, от собственника до официанта, свои задачи и показатели.</span><span data-en>A live model of the floor: guests are seated, orders go to the kitchen, timers flag delays. Each role, from owner to waiter, sees its own tasks and metrics.</span></p>
-          <div class="links"><a class="pill" data-view href="demo/restotwin/" target="_blank" rel="noopener"><span data-ru>Открыть демо</span><span data-en>Open demo</span><span class="arr">↗</span></a></div>
-        </div>
-        <a class="shot" data-view href="demo/restotwin/" target="_blank" rel="noopener" aria-label="RestoTwin"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/restotwin.jpg" alt="3D-модель ресторана RestoTwin" loading="lazy" width="960" height="600"></div></a>
-      </div></article>
-
-      <article class="proj" style="--n:5"><div class="proj-in">
-        <div>
-          <div class="meta"><span class="no">06 / 07</span><span class="badge"><span data-ru>3D-показ изделия</span><span data-en>Product 3D</span></span></div>
-          <h3><span data-ru>Блок-модуль, 3D-показ изделия</span><span data-en>Modular building, product 3D</span></h3>
-          <p><span data-ru>Пример для производителей: три планировки, вид без крыши, план и вид изнутри, дверь, размеры, вечерний свет и цвет стен. Без марки и заказчика, размеры и комплектация условные.</span><span data-en>A sample for manufacturers: three layouts, roof-off, plan and inside views, door, dimensions, evening light and wall colour. No brand or client; sizes and equipment are illustrative.</span></p>
-          <div class="links"><a class="pill" data-view href="demo/modul/" target="_blank" rel="noopener"><span data-ru>Открыть 3D</span><span data-en>Open 3D</span><span class="arr">↗</span></a></div>
-        </div>
-        <a class="shot" data-view href="demo/modul/" target="_blank" rel="noopener" aria-label="Блок-модуль в 3D"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="demo/modul/preview.jpg" alt="3D-модель блок-модуля" loading="lazy" width="1200" height="750"></div></a>
-      </div></article>
-
-      <article class="proj" style="--n:6"><div class="proj-in">
-        <div>
-          <div class="meta"><span class="no">07 / 07</span><span class="badge"><span data-ru>Пример лендинга</span><span data-en>Landing page sample</span></span></div>
-          <h3><span data-ru>AveTech, лендинг с живым организмом из нанороботов</span><span data-en>AveTech, a landing page with a living nanobot organism</span></h3>
-          <p><span data-ru>При прокрутке тысячи частиц перестраиваются в новые формы и тянутся к услугам, а в конце складываются в слово, которое вы печатаете. Черновик на согласовании: приём заявок не подключён, пока только на русском.</span><span data-en>As you scroll, thousands of particles rebuild into new shapes and reach out to the services, and at the end they spell the word you type. A draft awaiting approval: the request form is not connected; the page is in Russian only.</span></p>
-          <div class="links"><a class="pill" data-view href="https://yessenaliev.github.io/avetech-demo/" target="_blank" rel="noopener"><span data-ru>Открыть пример</span><span data-en>Open sample</span><span class="arr">↗</span></a></div>
-        </div>
-        <a class="shot" data-view href="https://yessenaliev.github.io/avetech-demo/" target="_blank" rel="noopener" aria-label="AveTech"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/nanolanding.jpg" alt="Лендинг с организмом из нанороботов" loading="lazy" width="960" height="600"></div></a>
-      </div></article>
-
-    </div>
-  </div>
-</section>
-
 <section id="process">
   <div class="wrap">
     <div class="sec-head">
@@ -641,7 +740,7 @@ html[lang=en] [data-ru]{display:none!important}
     const id = a.getAttribute("href"); if (id.length < 2) return;
     const el = $(id); if (!el) return;
     e.preventDefault();
-    const off = id === "#home" ? 0 : -60;
+    const off = id === "#home" || id === "#work" ? 0 : -60;
     if (lenis) lenis.scrollTo(el, { offset: off, duration: 1.4 });
     else window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + off, behavior: reduce ? "auto" : "smooth" });
   }));
@@ -652,16 +751,42 @@ html[lang=en] [data-ru]{display:none!important}
     $$("[data-r]").forEach(el => io.observe(el));
   } else $$("[data-r]").forEach(el => el.classList.add("in"));
 
+  /* витрина: список строится из карточек работ, поэтому новую работу достаточно добавить карточкой */
+  const tabBox = $("#tabs");
+  const works = $$(".proj");
+  const tabs = works.map((p, i) => {
+    const t = document.createElement("button"), kind = p.querySelector(".badge").innerHTML;
+    t.type = "button"; t.className = "tab"; t.id = "tab-" + p.id; t.setAttribute("role", "tab"); t.setAttribute("aria-controls", p.id);
+    t.innerHTML = `<b><span data-ru></span><span data-en></span></b><i></i><small>${kind}</small>`;
+    t.querySelector("b [data-ru]").textContent = p.dataset.tabRu; t.querySelector("b [data-en]").textContent = p.dataset.tabEn;
+    p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", t.id);
+    p.querySelector(".shot img").loading = i ? "lazy" : "eager";
+    tabBox.appendChild(t); return t;
+  });
+  let current = -1, hoverTimer = 0;
+  function pick(i){
+    if (i === current) return; current = i;
+    works.forEach((p, k) => p.classList.toggle("on", k === i));
+    tabs.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1 });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => { clearTimeout(hoverTimer); pick(i); requestAnimationFrame(() => measure()) });
+    /* мышью достаточно навести: задержка не даёт переключиться случайно по пути */
+    if (fine) { t.addEventListener("pointerenter", () => { hoverTimer = setTimeout(() => pick(i), 140) }); t.addEventListener("pointerleave", () => clearTimeout(hoverTimer)) }
+    t.addEventListener("keydown", e => {
+      const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return; e.preventDefault();
+      const k = (i + step + tabs.length) % tabs.length; pick(k); tabs[k].focus();
+    });
+  });
+  pick(0);
+
   /* всё, что привязано к прокрутке, считается в одном кадре */
   const bar = $("#bar"), top = $("#top"), heroIn = $("#heroIn"), reelMove = $("#reelMove");
-  const blobs = $$(".aura i"), stack = $("#stack"), projs = $$(".proj"), steps = $("#steps"), stepEls = $$(".step");
+  const blobs = $$(".aura i"), projs = $$(".proj"), steps = $("#steps"), stepEls = $$(".step");
   let vh = innerHeight, docH = 1, lastY = 0, ticking = false;
   function measure(){
     vh = innerHeight; docH = Math.max(1, root.scrollHeight - vh);
-    stack.classList.remove("nostick");
-    const topOff = parseFloat(getComputedStyle(projs[projs.length - 1]).top) || 0;
-    const tallest = Math.max(...projs.map(p => p.firstElementChild.offsetHeight));
-    stack.classList.toggle("nostick", tallest > vh - topOff - 12);
     update();
   }
   function update(){
@@ -684,20 +809,6 @@ html[lang=en] [data-ru]{display:none!important}
     blobs[1].style.opacity = 0.45 + Math.sin(g * Math.PI) * 0.55;
     blobs[2].style.transform = `translate3d(${g * 25}vmax,${-g * 30}vmax,0)`;
     blobs[2].style.opacity = 0.25 + g * 0.75;
-
-    const sticky = !stack.classList.contains("nostick");
-    const rects = projs.map(p => p.getBoundingClientRect());
-    projs.forEach((p, i) => {
-      const inner = p.firstElementChild, r = rects[i], nx = rects[i + 1];
-      let cover = 0;
-      if (sticky && nx) cover = clamp(1 - (nx.top - r.top) / r.height, 0, 1);
-      inner.style.transform = cover ? `scale(${1 - cover * 0.05})` : "";
-      inner.style.setProperty("--dim", (cover * 0.55).toFixed(3));
-      if (r.bottom > -100 && r.top < vh + 100) {
-        const img = p.querySelector(".shot img"), c = (r.top + r.height / 2 - vh / 2) / vh;
-        img.style.translate = `0 ${(clamp(c, -1, 1) * -14).toFixed(1)}px`;
-      }
-    });
 
     const sr = steps.getBoundingClientRect();
     const sp = innerWidth <= 900 ? clamp((vh * 0.7 - sr.top) / sr.height, 0, 1) : clamp((vh * 0.86 - sr.top) / (vh * 0.5), 0, 1);

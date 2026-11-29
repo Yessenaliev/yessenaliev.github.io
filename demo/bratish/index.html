@@ -46,6 +46,21 @@ button{font-family:inherit}
 .styles span{color:var(--mute)}
 
 /* ---------- телефон ---------- */
+/* на настоящем телефоне второй телефон не рисуется: приложение занимает весь экран */
+@media(max-width:600px){
+  body{padding:0 0 40px}
+  .page h1,.page p,.ctrl label,.phone .sb{display:none}
+  .ctrls{margin:0;padding:8px 8px 6px;gap:6px;flex-direction:column;align-items:center}
+  .ctrl{max-width:100%}
+  .seg{flex-wrap:nowrap;max-width:100%}
+  .seg button{min-height:40px;padding:6px 14px;font-size:13.5px;white-space:nowrap}
+  .stage{gap:28px}
+  .phone{width:100%!important;height:calc(100vh - 108px)!important;height:calc(100svh - 108px)!important;min-height:420px;border:0!important;border-radius:0!important;box-shadow:none!important}
+  .scr{padding-top:10px;overscroll-behavior:auto}
+  .side{padding:0 16px}
+  .map button{min-height:40px}
+}
+
 .phone{--p-r:18px;--p-fd:'Onest',sans-serif;width:min(390px,100%);height:800px;margin:0 auto;border-radius:48px;border:9px solid #0B0D0C;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;position:relative;background:var(--p-bg);color:var(--p-ink);font-size:15px;line-height:1.4}
 .phone[data-style=a]{--p-bg:#F3F5F2;--p-surf:#FFFFFF;--p-surf2:#E8EDE8;--p-ink:#13201A;--p-mute:#66746C;--p-line:#DDE3DD;--p-acc:#0B7A62;--p-acc-ink:#FFFFFF;--p-acc-soft:#D6EFE6;--p-warn:#C77A00;--p-bad:#D2453B;--p-r:18px;--p-fd:'Onest',sans-serif}
 .phone[data-style=b]{--p-bg:#0C1210;--p-surf:#152019;--p-surf2:#1E2C24;--p-ink:#EAF3EE;--p-mute:#8DA196;--p-line:#25352C;--p-acc:#5EE0A8;--p-acc-ink:#06241A;--p-acc-soft:#17382B;--p-warn:#F5B94A;--p-bad:#FF7A6E;--p-r:22px;--p-fd:'Unbounded',sans-serif;color-scheme:dark}
@@ -622,3 +637,5 @@ render('');
 
 </body>
 </html>
+<script>/* на телефоне после выбора экрана из списка страница возвращается к приложению */
+document.getElementById('map').addEventListener('click',function(){if(matchMedia('(max-width:600px)').matches)setTimeout(function(){window.scrollTo({top:0,behavior:'smooth'})},60)});</script>

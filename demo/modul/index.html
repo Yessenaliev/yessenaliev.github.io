@@ -64,6 +64,21 @@ button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
   .tools button:not(.sw){font-size:12px;padding:6px 8px}
   .sw{width:26px;height:26px}
 }
+/* палец: кнопки не меньше 40 пикселей */
+@media (pointer:coarse){
+  .bar button,.variants button{min-height:42px}
+  .title a{display:inline-block;padding:6px 0;margin:-2px 0 -4px}
+  .tools{gap:6px}
+  .tools button:not(.sw){min-height:40px;padding:8px 10px}
+  .sw{width:36px;height:36px}
+}
+/* невысокий экран: описание планировки прячется, чтобы модель была видна */
+@media (pointer:coarse) and (max-height:700px){
+  .cap{display:none}
+  .bar button,.variants button{min-height:38px}
+  .tools button:not(.sw){min-height:36px;padding:6px 8px}
+  .sw{width:32px;height:32px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
