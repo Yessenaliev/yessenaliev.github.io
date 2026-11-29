@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yessenaliev.github.io/">
 <meta property="og:title" content="Dias Yessenaliev — сайты, прототипы и 3D-демо для бизнеса">
-<meta property="og:description" content="Корпоративные сайты, кликабельные прототипы продуктов и 3D-демо для компаний Казахстана и СНГ. Пять работ, которые можно открыть и пощёлкать.">
+<meta property="og:description" content="Корпоративные сайты, кликабельные прототипы продуктов и 3D-демо для компаний Казахстана и СНГ. Шесть работ, которые можно открыть и пощёлкать.">
 <meta property="og:image" content="https://yessenaliev.github.io/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://yessenaliev.github.io/">
@@ -154,6 +154,8 @@ h2{font:600 clamp(26px,4.5vw,58px)/1.06 var(--display);letter-spacing:-.035em;ma
 .card ul:has(~.ask){flex:1 0 auto;align-content:start}
 .card .ask~.price{margin-top:0}
 .terms{margin-top:22px;max-width:90ch}
+.card .pic{flex:none;width:calc(100% + 56px);max-width:none;height:auto;margin:-28px -28px 24px;aspect-ratio:16/10;object-fit:cover;border-bottom:1px solid var(--line)}
+.card .pic~.num{margin-bottom:14px}
 
 /* работы: карточки наезжают друг на друга */
 .stack{position:relative}
@@ -308,8 +310,8 @@ html[lang=en] [data-ru]{display:none!important}
   <div class="reel fu" style="--i:3" aria-hidden="true">
     <div class="reel-move" id="reelMove">
       <div class="reel-track">
-        <img src="assets/filnet.jpg" alt="" width="960" height="600"><img src="assets/restotwin.jpg" alt="" width="960" height="600"><img src="assets/aiq-cabinet.jpg" alt="" width="960" height="600"><img src="assets/bratish.jpg" alt="" width="960" height="600"><img src="assets/greentech.jpg" alt="" width="960" height="600"><img src="assets/aiqurylys.jpg" alt="" width="960" height="600">
-        <img src="assets/filnet.jpg" alt="" width="960" height="600"><img src="assets/restotwin.jpg" alt="" width="960" height="600"><img src="assets/aiq-cabinet.jpg" alt="" width="960" height="600"><img src="assets/bratish.jpg" alt="" width="960" height="600"><img src="assets/greentech.jpg" alt="" width="960" height="600"><img src="assets/aiqurylys.jpg" alt="" width="960" height="600">
+        <img src="assets/filnet.jpg" alt="" width="960" height="600"><img src="demo/modul/preview.jpg" alt="" width="1200" height="750"><img src="assets/restotwin.jpg" alt="" width="960" height="600"><img src="assets/aiq-cabinet.jpg" alt="" width="960" height="600"><img src="assets/bratish.jpg" alt="" width="960" height="600"><img src="assets/greentech.jpg" alt="" width="960" height="600"><img src="assets/aiqurylys.jpg" alt="" width="960" height="600">
+        <img src="assets/filnet.jpg" alt="" width="960" height="600"><img src="demo/modul/preview.jpg" alt="" width="1200" height="750"><img src="assets/restotwin.jpg" alt="" width="960" height="600"><img src="assets/aiq-cabinet.jpg" alt="" width="960" height="600"><img src="assets/bratish.jpg" alt="" width="960" height="600"><img src="assets/greentech.jpg" alt="" width="960" height="600"><img src="assets/aiqurylys.jpg" alt="" width="960" height="600">
       </div>
     </div>
   </div>
@@ -358,11 +360,12 @@ html[lang=en] [data-ru]{display:none!important}
       <div class="card" data-r style="--d:.2s">
         <div class="num">03</div>
         <h3><span data-ru>3D-демо объекта</span><span data-en>3D demo of your site</span></h3>
-        <p><span data-ru>Интерактивная модель цеха, фермы или ресторана прямо в браузере.</span><span data-en>An interactive model of a plant, farm or restaurant right in the browser.</span></p>
+        <p><span data-ru>Интерактивная модель цеха, фермы, ресторана или вашего изделия прямо в браузере.</span><span data-en>An interactive model of a plant, farm, restaurant or your product, right in the browser.</span></p>
         <ul>
           <li><span data-ru>Трёхмерная сцена с переходами</span><span data-en>3D scene with guided views</span></li>
           <li><span data-ru>Задачи и показатели по ролям</span><span data-en>Tasks and metrics per role</span></li>
           <li><span data-ru>Сценарий показа за 2 минуты</span><span data-en>A 2-minute guided tour</span></li>
+          <li><a class="more" href="#order3d"><span data-ru>3D изделия: что можно заказать ↓</span><span data-en>Product 3D: what you can order ↓</span></a></li>
         </ul>
         <div class="price"><b><span data-ru>от 350 000 ₸</span><span data-en>from $700</span></b><small><span data-ru>≈ $700 · от 10 дней</span><span data-en>from 10 days</span></small></div>
       </div>
@@ -412,6 +415,53 @@ html[lang=en] [data-ru]{display:none!important}
       </div>
     </div>
     <p class="sub terms" data-r><span data-ru>В каждом пакете два круга правок и 14 дней бесплатного исправления ошибок после сдачи. Тексты и фото предоставляете вы, их подготовку можно заказать отдельно. Домен и хостинг оплачиваются отдельно. Срок считается с дня, когда получены предоплата и материалы.</span><span data-en>Every package includes two revision rounds and 14 days of free bug fixes after delivery. You provide texts and photos, or order them separately. Domain and hosting are paid separately. The timeline starts once the deposit and materials are received.</span></p>
+
+    <div class="plans-head" id="order3d" data-r>
+      <h3><span data-ru>3D изделия: что можно заказать</span><span data-en>Product 3D: what you can order</span></h3>
+    </div>
+    <div class="grid">
+      <div class="card" data-r>
+        <img class="pic" src="demo/modul/renders/ext_back.jpg" alt="3D-картинка блок-модуля снаружи" loading="lazy" width="1600" height="1000">
+        <div class="num"><span data-ru>Картинки</span><span data-en>Images</span></div>
+        <h3><span data-ru>Картинки изделия</span><span data-en>Product renders</span></h3>
+        <ul>
+          <li><span data-ru>Для каталога и карточки товара</span><span data-en>For your catalogue and listings</span></li>
+          <li><span data-ru>Для коммерческого предложения</span><span data-en>For commercial proposals</span></li>
+          <li><span data-ru>Снаружи, без крыши и изнутри</span><span data-en>Exterior, roof off and interior</span></li>
+        </ul>
+        <a class="pill ask" data-ru href="https://wa.me/77753219818?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D1%8E%D1%82%203D-%D0%BA%D0%B0%D1%80%D1%82%D0%B8%D0%BD%D0%BA%D0%B8%20%D0%B8%D0%B7%D0%B4%D0%B5%D0%BB%D0%B8%D1%8F." target="_blank" rel="noopener">Обсудить в WhatsApp</a>
+        <a class="pill ask" data-en href="https://wa.me/77753219818?text=Hello!%20I%20am%20interested%20in%203D%20renders%20of%20a%20product." target="_blank" rel="noopener">Discuss on WhatsApp</a>
+        <div class="price"><b><span data-ru>По задаче</span><span data-en>On request</span></b><small><span data-ru>цена после материалов</span><span data-en>quoted after materials</span></small></div>
+      </div>
+      <div class="card" data-r style="--d:.1s">
+        <img class="pic" src="demo/modul/renders/cut_office.jpg" alt="3D блок-модуля без крыши, планировка «Офис»" loading="lazy" width="1600" height="1000">
+        <div class="num"><span data-ru>3D в браузере</span><span data-en>Browser 3D</span></div>
+        <h3><span data-ru>Модель, которую можно крутить</span><span data-en>A model you can rotate</span></h3>
+        <ul>
+          <li><span data-ru>Открывается по ссылке, без установки</span><span data-en>Opens by link, nothing to install</span></li>
+          <li><span data-ru>Дверь, вид без крыши и изнутри</span><span data-en>Door, roof off and inside views</span></li>
+          <li><span data-ru>Размеры на модели</span><span data-en>Dimensions on the model</span></li>
+        </ul>
+        <a class="pill ask" data-ru href="https://wa.me/77753219818?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%203D-%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%20%D0%B8%D0%B7%D0%B4%D0%B5%D0%BB%D0%B8%D1%8F%20%D0%B2%20%D0%B1%D1%80%D0%B0%D1%83%D0%B7%D0%B5%D1%80%D0%B5." target="_blank" rel="noopener">Обсудить в WhatsApp</a>
+        <a class="pill ask" data-en href="https://wa.me/77753219818?text=Hello!%20I%20am%20interested%20in%20a%20browser%203D%20model%20of%20a%20product." target="_blank" rel="noopener">Discuss on WhatsApp</a>
+        <div class="price"><b><span data-ru>от 350 000 ₸</span><span data-en>from $700</span></b><small><span data-ru>≈ $700 · одно изделие</span><span data-en>one product</span></small></div>
+      </div>
+      <div class="card" data-r style="--d:.2s">
+        <img class="pic" src="demo/modul/renders/cut_living.jpg" alt="3D блок-модуля, планировка «Жильё на 4»" loading="lazy" width="1600" height="1000">
+        <div class="num"><span data-ru>Комплектации</span><span data-en>Configurations</span></div>
+        <h3><span data-ru>Планировки и варианты</span><span data-en>Layouts and options</span></h3>
+        <ul>
+          <li><span data-ru>Переключение планировок</span><span data-en>Switch between layouts</span></li>
+          <li><span data-ru>Выбор цвета стен</span><span data-en>Pick the wall colour</span></li>
+          <li><span data-ru>Клиент копирует свой выбор и присылает вам</span><span data-en>Your client copies the choice and sends it to you</span></li>
+        </ul>
+        <a class="pill ask" data-ru href="https://wa.me/77753219818?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D1%8E%D1%82%20%D0%BF%D0%BB%D0%B0%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B8%20%D0%B8%20%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%82%D0%B0%D1%86%D0%B8%D0%B8%20%D0%B2%203D." target="_blank" rel="noopener">Обсудить в WhatsApp</a>
+        <a class="pill ask" data-en href="https://wa.me/77753219818?text=Hello!%20I%20am%20interested%20in%203D%20layouts%20and%20options." target="_blank" rel="noopener">Discuss on WhatsApp</a>
+        <div class="price"><b><span data-ru>По задаче</span><span data-en>On request</span></b><small><span data-ru>зависит от числа вариантов</span><span data-en>depends on the number of options</span></small></div>
+      </div>
+    </div>
+    <p class="sub terms" data-r><span data-ru>Начинаю с небольшого платного демо вашего изделия, его стоимость входит в заказ. Понадобятся фото, размеры или чертежи. Для 3D-модели техники срок называю после материалов, ориентир 2–3 недели. 3D-модель нужна для показа: это не чертёж и не инженерный расчёт. На картинках пример на блок-модуле: без марки и заказчика, размеры и комплектация условные.</span><span data-en>I start with a small paid demo of your product, and its cost counts towards the order. I will need photos, dimensions or drawings. For a vehicle or equipment model I quote the timeline after seeing the materials, typically 2–3 weeks. The 3D model is for presentation only: it is not a drawing or an engineering calculation. The pictures show a sample modular building with no brand or client; sizes and equipment are illustrative.</span></p>
+    <div class="links" data-r style="margin-top:18px"><a class="pill" data-solo href="demo/modul/" target="_blank" rel="noopener"><span data-ru>Покрутить пример в 3D</span><span data-en>Try the 3D sample</span><span class="arr">↗</span></a></div>
   </div>
 </section>
 
@@ -420,7 +470,7 @@ html[lang=en] [data-ru]{display:none!important}
     <div class="sec-head">
       <div data-r>
         <div class="idx"><b>02</b><span data-ru>Работы</span><span data-en>Work</span></div>
-        <h2><span data-ru>Пять проектов, которые можно пощёлкать</span><span data-en>Five projects you can click through</span></h2>
+        <h2><span data-ru>Шесть проектов, которые можно пощёлкать</span><span data-en>Six projects you can click through</span></h2>
       </div>
       <p class="sub" data-r style="--d:.1s"><span data-ru>Каждая работа открывается прямо здесь, поверх страницы. В демо-версиях данные условные.</span><span data-en>Each project opens right here, on top of the page. Demo versions use sample data.</span></p>
     </div>
@@ -428,7 +478,7 @@ html[lang=en] [data-ru]{display:none!important}
 
       <article class="proj" style="--n:0"><div class="proj-in">
         <div>
-          <div class="meta"><span class="no">01 / 05</span><span class="badge"><span data-ru>Корпоративный сайт</span><span data-en>Company website</span></span></div>
+          <div class="meta"><span class="no">01 / 06</span><span class="badge"><span data-ru>Корпоративный сайт</span><span data-en>Company website</span></span></div>
           <h3><span data-ru>Филнет-Казахстан, генеральный подрядчик</span><span data-en>Filnet-Kazakhstan, general contractor</span></h3>
           <p><span data-ru>Сайт на казахском и русском: видео на первом экране, услуги по этапам стройки и раздел Open Book с отчётом «план и факт» для заказчика.</span><span data-en>A Kazakh and Russian website: video on the first screen, services by construction stage, and an Open Book section with a plan-vs-actual report for the client.</span></p>
           <div class="links"><a class="pill" data-view href="https://yessenaliev.github.io/filnet-site/" target="_blank" rel="noopener"><span data-ru>Открыть сайт</span><span data-en>Open site</span><span class="arr">↗</span></a></div>
@@ -438,7 +488,7 @@ html[lang=en] [data-ru]{display:none!important}
 
       <article class="proj" style="--n:1"><div class="proj-in">
         <div>
-          <div class="meta"><span class="no">02 / 05</span><span class="badge"><span data-ru>Лендинг и прототип кабинета</span><span data-en>Landing page and dashboard prototype</span></span></div>
+          <div class="meta"><span class="no">02 / 06</span><span class="badge"><span data-ru>Лендинг и прототип кабинета</span><span data-en>Landing page and dashboard prototype</span></span></div>
           <h3><span data-ru>AIQurylys, сметы и себестоимость для подрядчиков</span><span data-en>AIQurylys, cost estimating for contractors</span></h3>
           <p><span data-ru>Лендинг показывает продукт глазами семи ролей, от директора до прораба. Кликабельный кабинет с демо-данными: расчёты, проекты, тендеры, документы и финансы.</span><span data-en>The landing page shows the product through seven roles, from director to foreman. A clickable dashboard with demo data covers estimates, projects, tenders, documents and finance.</span></p>
           <div class="links"><a class="pill" data-view href="https://yessenaliev.github.io/aiqurylys/proto-v02/app/" target="_blank" rel="noopener"><span data-ru>Кабинет</span><span data-en>Dashboard</span><span class="arr">↗</span></a><a class="pill" data-view href="https://yessenaliev.github.io/aiqurylys/" target="_blank" rel="noopener"><span data-ru>Лендинг</span><span data-en>Landing</span><span class="arr">↗</span></a></div>
@@ -448,7 +498,7 @@ html[lang=en] [data-ru]{display:none!important}
 
       <article class="proj" style="--n:2"><div class="proj-in">
         <div>
-          <div class="meta"><span class="no">03 / 05</span><span class="badge"><span data-ru>Прототип приложения</span><span data-en>App prototype</span></span></div>
+          <div class="meta"><span class="no">03 / 06</span><span class="badge"><span data-ru>Прототип приложения</span><span data-en>App prototype</span></span></div>
           <h3><span data-ru>Bratish, бытовые услуги в Астане</span><span data-en>Bratish, home services in Astana</span></h3>
           <p><span data-ru>Кликабельный прототип мобильного приложения: уборка, вынос мусора и поручения. Два режима, клиент и исполнитель, три визуальных стиля, оплата, допуск по QR, обучение и рейтинг исполнителей.</span><span data-en>A clickable mobile app prototype for cleaning, trash pickup and errands. Two modes, client and worker, three visual styles, payments, QR access cards, training and worker ratings.</span></p>
           <div class="links"><a class="pill" data-view href="demo/bratish/" target="_blank" rel="noopener"><span data-ru>Открыть прототип</span><span data-en>Open prototype</span><span class="arr">↗</span></a></div>
@@ -458,7 +508,7 @@ html[lang=en] [data-ru]{display:none!important}
 
       <article class="proj" style="--n:3"><div class="proj-in">
         <div>
-          <div class="meta"><span class="no">04 / 05</span><span class="badge"><span data-ru>3D-демо</span><span data-en>3D demo</span></span></div>
+          <div class="meta"><span class="no">04 / 06</span><span class="badge"><span data-ru>3D-демо</span><span data-en>3D demo</span></span></div>
           <h3><span data-ru>GreenTech, гидроферма</span><span data-en>GreenTech, hydroponic farm</span></h3>
           <p><span data-ru>Трёхмерная ферма в браузере: помещения, задачи по ролям, датчики, путь салата от семени до упаковки и экономика с пересчётом.</span><span data-en>A 3D farm in the browser: rooms, tasks per role, sensors, the path of a lettuce from seed to pack, and live economics.</span></p>
           <div class="links"><a class="pill" data-view href="demo/greentech/" target="_blank" rel="noopener"><span data-ru>Открыть демо</span><span data-en>Open demo</span><span class="arr">↗</span></a><a class="pill" data-view href="demo/greentech/#show" target="_blank" rel="noopener"><span data-ru>Показ за 2 минуты</span><span data-en>2-minute tour</span><span class="arr">↗</span></a></div>
@@ -468,12 +518,22 @@ html[lang=en] [data-ru]{display:none!important}
 
       <article class="proj" style="--n:4"><div class="proj-in">
         <div>
-          <div class="meta"><span class="no">05 / 05</span><span class="badge"><span data-ru>3D-демо</span><span data-en>3D demo</span></span></div>
+          <div class="meta"><span class="no">05 / 06</span><span class="badge"><span data-ru>3D-демо</span><span data-en>3D demo</span></span></div>
           <h3><span data-ru>RestoTwin, цифровая модель ресторана</span><span data-en>RestoTwin, a digital model of a restaurant</span></h3>
           <p><span data-ru>Живая модель зала: гости садятся, заказы уходят на кухню, таймеры показывают опоздания. У каждой роли, от собственника до официанта, свои задачи и показатели.</span><span data-en>A live model of the floor: guests are seated, orders go to the kitchen, timers flag delays. Each role, from owner to waiter, sees its own tasks and metrics.</span></p>
           <div class="links"><a class="pill" data-view href="demo/restotwin/" target="_blank" rel="noopener"><span data-ru>Открыть демо</span><span data-en>Open demo</span><span class="arr">↗</span></a></div>
         </div>
         <a class="shot" data-view href="demo/restotwin/" target="_blank" rel="noopener" aria-label="RestoTwin"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="assets/restotwin.jpg" alt="3D-модель ресторана RestoTwin" loading="lazy" width="960" height="600"></div></a>
+      </div></article>
+
+      <article class="proj" style="--n:5"><div class="proj-in">
+        <div>
+          <div class="meta"><span class="no">06 / 06</span><span class="badge"><span data-ru>3D-показ изделия</span><span data-en>Product 3D</span></span></div>
+          <h3><span data-ru>Блок-модуль, 3D-показ изделия</span><span data-en>Modular building, product 3D</span></h3>
+          <p><span data-ru>Пример для производителей: три планировки, вид без крыши, план и вид изнутри, дверь, размеры, вечерний свет и цвет стен. Без марки и заказчика, размеры и комплектация условные.</span><span data-en>A sample for manufacturers: three layouts, roof-off, plan and inside views, door, dimensions, evening light and wall colour. No brand or client; sizes and equipment are illustrative.</span></p>
+          <div class="links"><a class="pill" data-view href="demo/modul/" target="_blank" rel="noopener"><span data-ru>Открыть 3D</span><span data-en>Open 3D</span><span class="arr">↗</span></a></div>
+        </div>
+        <a class="shot" data-view href="demo/modul/" target="_blank" rel="noopener" aria-label="Блок-модуль в 3D"><div class="chrome"><i></i><i></i><i></i></div><div class="im"><img src="demo/modul/preview.jpg" alt="3D-модель блок-модуля" loading="lazy" width="1200" height="750"></div></a>
       </div></article>
 
     </div>
@@ -699,6 +759,11 @@ html[lang=en] [data-ru]{display:none!important}
   addEventListener("popstate", doClose);
   vclose.addEventListener("click", requestClose);
   addEventListener("keydown", e => { if (e.key === "Escape" && vOpen) requestClose() });
+  $$("a[data-solo]").forEach(a => a.addEventListener("click", e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    openViewer(a.href, root.lang === "en" ? "Modular building, product 3D" : "Блок-модуль, 3D-показ изделия", a);
+  }));
   $$("a[data-view]").forEach(a => a.addEventListener("click", e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -720,7 +785,7 @@ html[lang=en] [data-ru]{display:none!important}
   ym(Number(ID), "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true });
   addEventListener("click", e => {
     const a = e.target.closest && e.target.closest("a"); if (!a) return;
-    const goal = a.hostname === "t.me" ? "telegram" : a.hostname === "wa.me" ? "whatsapp" : a.hasAttribute("data-view") ? "work_open" : "";
+    const goal = a.hostname === "t.me" ? "telegram" : a.hostname === "wa.me" ? "whatsapp" : (a.hasAttribute("data-view") || a.hasAttribute("data-solo")) ? "work_open" : "";
     if (goal) ym(Number(ID), "reachGoal", goal);
   }, true);
 })();
